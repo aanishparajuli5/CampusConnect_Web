@@ -11,8 +11,34 @@ const ROLE_STYLES = {
   student: "border-brand-100 bg-brand-50 text-brand-700",
 };
 
+const WORKSPACE_MODULES = [
+  {
+    title: "Interest Discovery",
+    description:
+      "Connect with classmates who share your academic focus and hobbies.",
+    status: "Profile ready",
+  },
+  {
+    title: "Connections",
+    description:
+      "Send and manage campus connection requests before starting chats.",
+    status: "Coming soon",
+  },
+  {
+    title: "Groups & Events",
+    description:
+      "Join study groups, clubs, and upcoming events across CampusConnect.",
+    status: "Coming soon",
+  },
+  {
+    title: "Study Resources",
+    description:
+      "Browse and share verified PDF notes and guides with peers.",
+    status: "Coming soon",
+  },
+];
 
 export default function Dashboard() {
   const { user } = useAuth();
-  return <Container className="py-10">{user?.name}</Container>;
+  return <Container className="py-10">{user?.name} ({WORKSPACE_MODULES.length})</Container>;
 }
