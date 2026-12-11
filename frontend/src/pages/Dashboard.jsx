@@ -117,10 +117,27 @@ export default function Dashboard() {
                   Welcome, {user?.name || "User"}
                 </h1>
                 <span
+                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${roleBadgeClass}`}
+                >
+                  {roleLabel}
+                </span>
               </div>
+              <p className="mt-1 text-sm text-slate-600">{user?.email}</p>
             </div>
           </div>
+
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              onClick={handleLogout}
+              disabled={loggingOut}
+            >
+              {loggingOut ? "Logging out..." : "Log out"}
+            </Button>
+          </div>
         </Card>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       </Container>
     </section>
   );
