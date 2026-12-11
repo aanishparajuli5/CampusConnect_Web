@@ -38,7 +38,14 @@ const WORKSPACE_MODULES = [
   },
 ];
 
+function getInitials(name) {
+  if (!name) return "U";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
-  return <Container className="py-10">{user?.name} ({WORKSPACE_MODULES.length})</Container>;
+  return <Container className="py-10">{getInitials(user?.name)} ({WORKSPACE_MODULES.length})</Container>;
 }
