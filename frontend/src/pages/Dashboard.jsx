@@ -101,10 +101,27 @@ export default function Dashboard() {
     }
   }
 
-  return (
-    <Container className="py-10">
-      <Card>{user?.name} ({roleLabel}) - {created.full}</Card>
-      <Button onClick={handleLogout} disabled={loggingOut}>Log out</Button>
-    </Container>
+    <section className="min-h-[calc(100vh-4rem)] bg-slate-50 py-10 sm:py-12">
+      <Container className="max-w-5xl space-y-6">
+        <Card className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-accent-600 text-lg font-bold text-white shadow-sm">
+              {getInitials(user?.name)}
+            </div>
+            <div>
+              <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
+                CampusConnect Dashboard
+              </p>
+              <div className="mt-1 flex flex-wrap items-center gap-2.5">
+                <h1 className="text-2xl font-bold text-navy-900">
+                  Welcome, {user?.name || "User"}
+                </h1>
+                <span
+              </div>
+            </div>
+          </div>
+        </Card>
+      </Container>
+    </section>
   );
 }
