@@ -173,6 +173,47 @@ export default function Dashboard() {
           </Card>
         </div>
 
+
+        <div className="grid gap-6 lg:grid-cols-3">
+          <Card className="space-y-4 lg:col-span-1">
+            <div>
+              <h2 className="text-lg font-semibold text-navy-900">
+                Account Details
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Your profile details synced from the CampusConnect backend.
+              </p>
+            </div>
+
+            <dl className="divide-y divide-slate-100 text-sm">
+              <div className="flex items-center justify-between gap-4 py-2.5">
+                <dt className="text-slate-500">Full name</dt>
+                <dd className="text-right font-medium text-navy-900">
+                  {user?.name || "—"}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-4 py-2.5">
+                <dt className="text-slate-500">Email</dt>
+                <dd className="truncate text-right font-medium text-navy-900">
+                  {user?.email || "—"}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-4 py-2.5">
+                <dt className="text-slate-500">Role</dt>
+                <dd className="text-right font-medium text-navy-900">
+                  {roleLabel}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-4 py-2.5">
+                <dt className="text-slate-500">Account ID</dt>
+                <dd className="text-right font-medium text-navy-900">
+                  {user?.id ? `#${user.id}` : "—"}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-4 py-2.5">
+            </dl>
+          </Card>
+        </div>
       </Container>
     </section>
   );
