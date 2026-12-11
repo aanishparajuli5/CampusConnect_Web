@@ -45,7 +45,12 @@ function getInitials(name) {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+function formatRole(role) {
+  if (!role) return "Member";
+  return role.charAt(0).toUpperCase() + role.slice(1).toLowerCase();
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
-  return <Container className="py-10">{getInitials(user?.name)} ({WORKSPACE_MODULES.length})</Container>;
+  return <Container className="py-10">{getInitials(user?.name)} - {formatRole(user?.role)}</Container>;
 }
