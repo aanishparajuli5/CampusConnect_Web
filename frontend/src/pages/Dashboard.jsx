@@ -101,6 +101,7 @@ export default function Dashboard() {
     }
   }
 
+  return (
     <section className="min-h-[calc(100vh-4rem)] bg-slate-50 py-10 sm:py-12">
       <Container className="max-w-5xl space-y-6">
         <Card className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -138,7 +139,7 @@ export default function Dashboard() {
         </Card>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
+          <Card className="space-y-1.5">
             <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
               User Name
             </p>
@@ -172,7 +173,6 @@ export default function Dashboard() {
             <p className="text-xs text-slate-500">Local registration time</p>
           </Card>
         </div>
-
 
         <div className="grid gap-6 lg:grid-cols-3">
           <Card className="space-y-4 lg:col-span-1">
@@ -219,6 +219,40 @@ export default function Dashboard() {
             </dl>
           </Card>
 
+          <Card className="space-y-4 lg:col-span-2">
+            <div>
+              <h2 className="text-lg font-semibold text-navy-900">
+                Campus Workspace
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Overview of CampusConnect modules available for your{" "}
+                {roleLabel.toLowerCase()} account.
+              </p>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {WORKSPACE_MODULES.map((item) => (
+                <div
+                  key={item.title}
+                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-semibold text-navy-900">
+                        {item.title}
+                      </h3>
+                      <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
+                        {item.status}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-sm text-slate-600">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
         </div>
       </Container>
     </section>
