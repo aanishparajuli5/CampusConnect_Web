@@ -211,8 +211,14 @@ export default function Dashboard() {
                 </dd>
               </div>
               <div className="flex items-start justify-between gap-4 py-2.5">
+                <dt className="shrink-0 text-slate-500">Created at</dt>
+                <dd className="text-right font-medium text-navy-900">
+                  {created.full}
+                </dd>
+              </div>
             </dl>
           </Card>
+
         </div>
       </Container>
     </section>
