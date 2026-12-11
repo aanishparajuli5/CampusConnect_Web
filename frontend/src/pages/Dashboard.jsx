@@ -157,7 +157,22 @@ export default function Dashboard() {
           </Card>
 
           <Card className="space-y-1.5">
+            <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+              Created Date
+            </p>
+            <p className="text-lg font-bold text-navy-900">{created.date}</p>
+            <p className="text-xs text-slate-500">Account registration date</p>
+          </Card>
+
+          <Card className="space-y-1.5">
+            <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+              Created Time
+            </p>
+            <p className="text-lg font-bold text-navy-900">{created.time}</p>
+            <p className="text-xs text-slate-500">Local registration time</p>
+          </Card>
         </div>
+
       </Container>
     </section>
   );
