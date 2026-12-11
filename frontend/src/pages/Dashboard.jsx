@@ -81,6 +81,30 @@ function formatCreatedAt(value) {
 }
 
 export default function Dashboard() {
-  const { user } = useAuth();
-  return <Container className="py-10">{getInitials(user?.name)} - {formatCreatedAt(user?.created_at).date}</Container>;
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const created = formatCreatedAt(user?.created_at);
+  const roleLabel = formatRole(user?.role);
+  const roleBadgeClass =
+    ROLE_STYLES[user?.role?.toLowerCase()] ||
+    "border-slate-200 bg-slate-100 text-slate-700";
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await logout();
+      navigate("/");
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
+  return (
+    <Container className="py-10">
+      <Card>{user?.name} ({roleLabel}) - {created.full}</Card>
+      <Button onClick={handleLogout} disabled={loggingOut}>Log out</Button>
+    </Container>
+  );
 }
