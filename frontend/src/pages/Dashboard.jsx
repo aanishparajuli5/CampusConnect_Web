@@ -1,26 +1,18 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Container from "../components/layout/Container";
 import Card from "../components/ui/Card";
+import Button from "../components/ui/Button";
 import { useAuth } from "../hooks/useAuth";
+
+const ROLE_STYLES = {
+  admin: "border-purple-200 bg-purple-50 text-purple-700",
+  teacher: "border-amber-200 bg-amber-50 text-amber-700",
+  student: "border-brand-100 bg-brand-50 text-brand-700",
+};
+
 
 export default function Dashboard() {
   const { user } = useAuth();
-
-  return (
-    <section className="bg-slate-50 py-12">
-      <Container className="max-w-3xl">
-        <Card className="space-y-3">
-          <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
-            CampusConnect Dashboard
-          </p>
-          <h1 className="text-2xl font-bold text-navy-900">
-            Welcome, {user?.name}
-          </h1>
-          <p className="text-sm text-slate-600">
-            Signed in as <span className="font-medium">{user?.email}</span> (
-            {user?.role})
-          </p>
-        </Card>
-      </Container>
-    </section>
-  );
+  return <Container className="py-10">{user?.name}</Container>;
 }
