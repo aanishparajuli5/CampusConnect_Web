@@ -138,6 +138,26 @@ export default function Dashboard() {
         </Card>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+            <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+              User Name
+            </p>
+            <p className="truncate text-lg font-bold text-navy-900">
+              {user?.name || "—"}
+            </p>
+            <p className="text-xs text-slate-500">Authenticated account</p>
+          </Card>
+
+          <Card className="space-y-1.5">
+            <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+              Role
+            </p>
+            <p className="text-lg font-bold text-navy-900">{roleLabel}</p>
+            <p className="text-xs text-slate-500">Campus access level</p>
+          </Card>
+
+          <Card className="space-y-1.5">
+        </div>
       </Container>
     </section>
   );
