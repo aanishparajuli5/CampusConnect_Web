@@ -23,7 +23,14 @@ export default function Register() {
   const [submitting, setSubmitting] = useState(false);
 
   function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+    if (serverError) {
+      setServerError("");
+    }
   }
 
   async function handleSubmit(e) {
@@ -114,7 +121,12 @@ export default function Register() {
             <input
               type="checkbox"
               checked={acceptedTerms}
-              onChange={(e) => setAcceptedTerms(e.target.checked)}
+              onChange={(e) => {
+                setAcceptedTerms(e.target.checked);
+                if (errors.terms) {
+                  setErrors((prev) => ({ ...prev, terms: "" }));
+                }
+              }}
               className="mt-1 h-4 w-4 accent-brand-600"
             />
             <span>
