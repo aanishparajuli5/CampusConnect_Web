@@ -50,7 +50,37 @@ function formatRole(role) {
   return role.charAt(0).toUpperCase() + role.slice(1).toLowerCase();
 }
 
+function formatCreatedAt(value) {
+  if (!value) {
+    return { date: "—", time: "—", full: "Not available" };
+  }
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return { date: "—", time: "—", full: "Not available" };
+  }
+  return {
+    date: parsed.toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }),
+    time: parsed.toLocaleTimeString(undefined, {
+      hour: "numeric",
+      minute: "2-digit",
+      second: "2-digit",
+    }),
+    full: parsed.toLocaleString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      second: "2-digit",
+    }),
+  };
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
-  return <Container className="py-10">{getInitials(user?.name)} - {formatRole(user?.role)}</Container>;
+  return <Container className="py-10">{getInitials(user?.name)} - {formatCreatedAt(user?.created_at).date}</Container>;
 }
