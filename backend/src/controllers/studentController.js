@@ -4,7 +4,7 @@ export function getStudents(req, res) {
     const {course} = req.query;
 
     if(course){
-        const filtered = students.find(
+        const filtered = students.filter(
             (s) => s.course.toLowerCase() === course.toLowerCase());
         return res.json(filtered);
     }
