@@ -2,8 +2,10 @@ import "dotenv/config";
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import studentsRoutes from "./src/routes/studentRoute.js";
+import studentRoutes from "./src/routes/studentRoutes.js";
 import authRoutes from "./src/routes/authRoutes.js";
+import eventRoutes from "./src/routes/eventRoutes.js";
+import userRoutes from "./src/routes/userRoutes.js";
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
@@ -39,6 +41,8 @@ app.use(cookieParser());
 app.use(logger);
 
 app.use("/api/auth", authRoutes);
+app.use("/api/events", eventRoutes);
+app.use("/api/users", userRoutes);
 
 app.get("/", (req, res) => {
   res.send("CampusConnect backend says hello");
@@ -51,7 +55,7 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-app.use("/api/students", protect, studentsRoutes);
+app.use("/api/students", protect, studentRoutes);
 
 app.get("/api/about", (req, res) => {
   res.json({
