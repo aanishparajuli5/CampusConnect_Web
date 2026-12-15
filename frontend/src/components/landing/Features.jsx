@@ -1,5 +1,5 @@
 import Container from "../layout/Container";
-import FeatureCard from "./Featurecard";
+import FeatureCard from "./FeatureCard";
 
 const features = [
   {
