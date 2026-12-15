@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Container from "../components/layout/Container";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
@@ -13,28 +13,32 @@ const ROLE_STYLES = {
 
 const WORKSPACE_MODULES = [
   {
+    title: "Groups & Events",
+    description:
+      "Browse, search, and manage campus workshops, study circles, and networking meetups.",
+    status: "Live CRUD + RBAC",
+    to: "/events",
+  },
+  {
     title: "Interest Discovery",
     description:
       "Connect with classmates who share your academic focus and hobbies.",
-    status: "Profile ready",
+    status: "Open",
+    to: "/discover",
   },
   {
-    title: "Connections",
+    title: "Connections & Chat",
     description:
-      "Send and manage campus connection requests before starting chats.",
-    status: "Coming soon",
-  },
-  {
-    title: "Groups & Events",
-    description:
-      "Join study groups, clubs, and upcoming events across CampusConnect.",
-    status: "Coming soon",
+      "Manage connection invites and chat directly with accepted peers.",
+    status: "Open",
+    to: "/messages",
   },
   {
     title: "Study Resources",
     description:
-      "Browse and share verified PDF notes and guides with peers.",
-    status: "Coming soon",
+      "Browse and bookmark verified PDF notes and study guides with peers.",
+    status: "Open",
+    to: "/resources",
   },
 ];
 
@@ -87,9 +91,9 @@ export default function Dashboard() {
 
   const created = formatCreatedAt(user?.created_at);
   const roleLabel = formatRole(user?.role);
+  const roleKey = user?.role?.toLowerCase();
   const roleBadgeClass =
-    ROLE_STYLES[user?.role?.toLowerCase()] ||
-    "border-slate-200 bg-slate-100 text-slate-700";
+    ROLE_STYLES[roleKey] || "border-slate-200 bg-slate-100 text-slate-700";
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -127,7 +131,15 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button as={Link} to="/profile" variant="ghost">
+              Profile &amp; Roles
+            </Button>
+            {roleKey === "admin" && (
+              <Button as={Link} to="/admin" variant="primary">
+                Admin Panel
+              </Button>
+            )}
             <Button
               variant="outline"
               onClick={handleLogout}
@@ -225,23 +237,24 @@ export default function Dashboard() {
                 Campus Workspace
               </h2>
               <p className="mt-1 text-sm text-slate-600">
-                Overview of CampusConnect modules available for your{" "}
+                Explore CampusConnect modules available for your{" "}
                 {roleLabel.toLowerCase()} account.
               </p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               {WORKSPACE_MODULES.map((item) => (
-                <div
+                <Link
                   key={item.title}
-                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                  to={item.to}
+                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-4 transition-colors hover:border-brand-500 hover:bg-white"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-semibold text-navy-900">
                         {item.title}
                       </h3>
-                      <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
+                      <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-brand-700 ring-1 ring-brand-100">
                         {item.status}
                       </span>
                     </div>
@@ -249,7 +262,7 @@ export default function Dashboard() {
                       {item.description}
                     </p>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           </Card>
