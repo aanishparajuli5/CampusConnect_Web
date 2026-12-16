@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import Container from "../components/layout/Container";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
@@ -84,8 +83,7 @@ export default function Admin() {
   }
 
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-slate-50 py-10 sm:py-12">
-      <Container className="max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
         <Card>
           <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
             Admin RBAC Panel
@@ -182,7 +180,6 @@ export default function Admin() {
             </div>
           )}
         </Card>
-      </Container>
-    </section>
+    </div>
   );
 }

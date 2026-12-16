@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import Container from "../components/layout/Container";
+import { MapPin, Clock, Users, Plus, Pencil, Trash2, Check } from "lucide-react";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
+import Chip from "../components/ui/Chip";
 import Alert from "../components/ui/Alert";
 import { useAuth } from "../hooks/useAuth";
+import { useCampus } from "../hooks/useCampus";
 import { validateEventForm } from "../utils/validators";
+import { SAMPLE_EVENTS } from "../data/campusData";
 import {
   createEvent,
   deleteEvent,
@@ -22,7 +25,6 @@ const CATEGORIES = [
   "Sports",
   "Other",
 ];
-
 const FORM_CATEGORIES = CATEGORIES.filter((c) => c !== "All");
 
 const INITIAL_FORM = {
@@ -32,11 +34,6 @@ const INITIAL_FORM = {
   eventDate: "",
   capacity: "50",
   description: "",
-};
-
-const ROLE_PERMISSIONS = {
-  admin: "Full CRUD access: view, create, edit, and delete any campus event.",
-  student: "Read-only access: browse and search upcoming campus events.",
 };
 
 function toDateTimeLocal(value) {
@@ -49,26 +46,28 @@ function toDateTimeLocal(value) {
   )}:${pad(d.getMinutes())}`;
 }
 
-function formatEventDate(value) {
-  if (!value) return "TBD";
+function getDateParts(value) {
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "TBD";
-  return d.toLocaleString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  if (Number.isNaN(d.getTime())) {
+    return { month: "TBD", day: "--", time: "Time TBD" };
+  }
+  return {
+    month: d.toLocaleDateString(undefined, { month: "short" }).toUpperCase(),
+    day: d.toLocaleDateString(undefined, { day: "2-digit" }),
+    time: d.toLocaleTimeString(undefined, {
+      hour: "numeric",
+      minute: "2-digit",
+    }),
+  };
 }
 
 export default function Events() {
   const { user } = useAuth();
+  const { registeredEvents, toggleEventRegistration } = useCampus();
   const role = user?.role?.toLowerCase() || "student";
-  const canWrite = role === "admin";
-  const canDelete = role === "admin";
+  const isAdmin = role === "admin";
 
-  const [events, setEvents] = useState([]);
+  const [events, setEvents] = useState(SAMPLE_EVENTS);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -79,7 +78,7 @@ export default function Events() {
   const [formErrors, setFormErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
-  const [feedback, setFeedback] = useState({ type: "success", text: "" });
+  const [feedback, setFeedback] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
@@ -90,9 +89,20 @@ export default function Events() {
         setEvents(data.events || []);
         setErrorMsg("");
       })
-      .catch((err) => {
+      .catch(() => {
         if (!active) return;
-        setErrorMsg(err.message);
+        const filtered = SAMPLE_EVENTS.filter((item) => {
+          const matchesCat =
+            selectedCategory === "All" || item.category === selectedCategory;
+          const q = search.trim().toLowerCase();
+          const matchesSearch =
+            !q ||
+            item.title.toLowerCase().includes(q) ||
+            item.location.toLowerCase().includes(q) ||
+            item.description.toLowerCase().includes(q);
+          return matchesCat && matchesSearch;
+        });
+        setEvents(filtered);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -104,8 +114,12 @@ export default function Events() {
   }, [search, selectedCategory]);
 
   async function reloadEvents() {
-    const data = await fetchEvents({ search, category: selectedCategory });
-    setEvents(data.events || []);
+    try {
+      const data = await fetchEvents({ search, category: selectedCategory });
+      setEvents(data.events || []);
+    } catch {
+      // Keep current local events if backend is unavailable
+    }
   }
 
   function openCreateForm() {
@@ -116,15 +130,15 @@ export default function Events() {
     setShowForm(true);
   }
 
-  function openEditForm(eventItem) {
-    setEditingId(eventItem.id);
+  function openEditForm(item) {
+    setEditingId(item.id);
     setForm({
-      title: eventItem.title || "",
-      category: eventItem.category || "Academic",
-      location: eventItem.location || "",
-      eventDate: toDateTimeLocal(eventItem.event_date),
-      capacity: String(eventItem.capacity ?? 50),
-      description: eventItem.description || "",
+      title: item.title || "",
+      category: item.category || "Academic",
+      location: item.location || "",
+      eventDate: toDateTimeLocal(item.event_date),
+      capacity: String(item.capacity ?? 50),
+      description: item.description || "",
     });
     setFormErrors({});
     setErrorMsg("");
@@ -149,7 +163,7 @@ export default function Events() {
   async function handleSubmit(e) {
     e.preventDefault();
     setErrorMsg("");
-    setFeedback({ type: "success", text: "" });
+    setFeedback("");
 
     const nextErrors = validateEventForm(form);
     setFormErrors(nextErrors);
@@ -168,10 +182,10 @@ export default function Events() {
     try {
       if (editingId) {
         await updateEvent(editingId, payload);
-        setFeedback({ type: "success", text: "Event updated successfully." });
+        setFeedback("Event updated successfully.");
       } else {
         await createEvent(payload);
-        setFeedback({ type: "success", text: "Event created successfully." });
+        setFeedback("Event created successfully.");
       }
       closeForm();
       await reloadEvents();
@@ -182,18 +196,13 @@ export default function Events() {
     }
   }
 
-  async function handleDelete(eventItem) {
+  async function handleDelete(item) {
     setErrorMsg("");
-    setFeedback({ type: "success", text: "" });
+    setFeedback("");
     try {
-      await deleteEvent(eventItem.id);
-      setFeedback({
-        type: "success",
-        text: `Deleted event "${eventItem.title}".`,
-      });
-      if (editingId === eventItem.id) {
-        closeForm();
-      }
+      await deleteEvent(item.id);
+      setFeedback(`Deleted "${item.title}".`);
+      if (editingId === item.id) closeForm();
       await reloadEvents();
     } catch (err) {
       setErrorMsg(err.message);
@@ -201,276 +210,287 @@ export default function Events() {
   }
 
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-slate-50 py-10 sm:py-12">
-      <Container className="max-w-5xl space-y-6">
-        <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
-              Groups &amp; Events • Live CRUD
-            </p>
-            <h1 className="mt-1 text-2xl font-bold text-navy-900">
-              Campus Events
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              <span className="font-semibold capitalize text-navy-900">
-                {role}
-              </span>{" "}
-              permissions: {ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.student}
-            </p>
+    <div className="mx-auto max-w-6xl space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-[#181743]">Campus Events</h1>
+          <p className="mt-1 text-xs text-[#5D5C7E]">
+            {isAdmin
+              ? "Admin view: full Create, Retrieve, Update, and Delete permissions."
+              : "Student view: browse upcoming workshops and register your seat."}
+          </p>
+        </div>
+
+        {isAdmin && (
+          <Button
+            size="sm"
+            onClick={showForm ? closeForm : openCreateForm}
+          >
+            <Plus className="h-4 w-4" strokeWidth={2} />
+            <span>{showForm ? "Close Form" : "Create Event"}</span>
+          </Button>
+        )}
+      </div>
+
+      {feedback && <Alert type="success">{feedback}</Alert>}
+      {errorMsg && <Alert type="error">{errorMsg}</Alert>}
+
+      {showForm && isAdmin && (
+        <Card className="space-y-4 p-5">
+          <div className="flex items-center justify-between border-b border-[#E5E3F3] pb-3">
+            <h2 className="text-base font-bold text-[#181743]">
+              {editingId ? "Edit Event" : "Create New Event"}
+            </h2>
+            <button
+              type="button"
+              onClick={closeForm}
+              className="text-xs font-semibold text-[#5D5C7E] hover:text-[#181743]"
+            >
+              Cancel
+            </button>
           </div>
 
-          {canWrite && (
-            <Button onClick={showForm ? closeForm : openCreateForm}>
-              {showForm ? "Close Form" : "+ Create Event"}
-            </Button>
-          )}
-        </Card>
-
-        {feedback.text && <Alert type={feedback.type}>{feedback.text}</Alert>}
-        {errorMsg && <Alert type="error">{errorMsg}</Alert>}
-
-        {showForm && canWrite && (
-          <Card className="space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h2 className="text-lg font-semibold text-navy-900">
-                {editingId ? "Edit Event" : "Create New Event"}
-              </h2>
-              <button
-                type="button"
-                onClick={closeForm}
-                className="text-sm font-medium text-slate-500 hover:text-slate-700"
-              >
-                Cancel
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Input
-                  id="title"
-                  name="title"
-                  label="Event title"
-                  placeholder="React Architecture Workshop"
-                  value={form.title}
-                  onChange={handleFormChange}
-                  error={formErrors.title}
-                />
-
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="category"
-                    className="text-sm font-medium text-slate-700"
-                  >
-                    Category
-                  </label>
-                  <select
-                    id="category"
-                    name="category"
-                    value={form.category}
-                    onChange={handleFormChange}
-                    className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
-                  >
-                    {FORM_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <Input
-                  id="location"
-                  name="location"
-                  label="Location"
-                  placeholder="Main Auditorium / Room 204"
-                  value={form.location}
-                  onChange={handleFormChange}
-                  error={formErrors.location}
-                />
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Input
-                    id="eventDate"
-                    name="eventDate"
-                    type="datetime-local"
-                    label="Date & time"
-                    value={form.eventDate}
-                    onChange={handleFormChange}
-                    error={formErrors.eventDate}
-                  />
-                  <Input
-                    id="capacity"
-                    name="capacity"
-                    type="number"
-                    min="1"
-                    max="5000"
-                    label="Capacity"
-                    value={form.capacity}
-                    onChange={handleFormChange}
-                    error={formErrors.capacity}
-                  />
-                </div>
-              </div>
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                id="title"
+                name="title"
+                label="Event title"
+                placeholder="React Architecture Workshop"
+                value={form.title}
+                onChange={handleFormChange}
+                error={formErrors.title}
+              />
 
               <div className="flex flex-col gap-1.5">
                 <label
-                  htmlFor="description"
-                  className="text-sm font-medium text-slate-700"
+                  htmlFor="category"
+                  className="text-xs font-semibold text-[#181743]"
                 >
-                  Description
+                  Category
                 </label>
-                <textarea
-                  id="description"
-                  name="description"
-                  rows={3}
-                  placeholder="Describe what students will learn or do at this event..."
-                  value={form.description}
+                <select
+                  id="category"
+                  name="category"
+                  value={form.category}
                   onChange={handleFormChange}
-                  className={`w-full rounded-lg border bg-white p-3 text-base text-slate-900 outline-none placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 ${
-                    formErrors.description ? "border-red-500" : "border-slate-300"
-                  }`}
+                  className="min-h-10 w-full rounded-lg border border-[#DDD9F2] bg-white px-3 text-sm text-[#181743] outline-none focus:border-[#5948DC] focus:ring-2 focus:ring-[#5948DC]/20"
+                >
+                  {FORM_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <Input
+                id="location"
+                name="location"
+                label="Venue"
+                placeholder="Innovation Lab 204"
+                value={form.location}
+                onChange={handleFormChange}
+                error={formErrors.location}
+              />
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  id="eventDate"
+                  name="eventDate"
+                  type="datetime-local"
+                  label="Date & time"
+                  value={form.eventDate}
+                  onChange={handleFormChange}
+                  error={formErrors.eventDate}
                 />
-                {formErrors.description && (
-                  <p className="text-sm text-red-600">
-                    {formErrors.description}
-                  </p>
-                )}
+                <Input
+                  id="capacity"
+                  name="capacity"
+                  type="number"
+                  min="1"
+                  max="5000"
+                  label="Capacity"
+                  value={form.capacity}
+                  onChange={handleFormChange}
+                  error={formErrors.capacity}
+                />
               </div>
-
-              <div className="flex flex-wrap justify-end gap-3">
-                <Button type="button" variant="outline" onClick={closeForm}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={submitting}>
-                  {submitting
-                    ? editingId
-                      ? "Saving..."
-                      : "Creating..."
-                    : editingId
-                      ? "Save Changes"
-                      : "Create Event"}
-                </Button>
-              </div>
-            </form>
-          </Card>
-        )}
-
-        <Card className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search events by title, description, or location..."
-              className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 sm:max-w-sm"
-            />
-
-            <div className="flex flex-wrap gap-2">
-              {CATEGORIES.map((category) => (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setSelectedCategory(category)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                    selectedCategory === category
-                      ? "bg-brand-600 text-white"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                  }`}
-                >
-                  {category}
-                </button>
-              ))}
             </div>
-          </div>
 
-          {loading ? (
-            <p className="py-8 text-center text-sm text-slate-600">
-              Loading campus events...
-            </p>
-          ) : events.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 py-10 text-center">
-              <p className="font-medium text-navy-900">No events found</p>
-              <p className="mt-1 text-sm text-slate-600">
-                Try clearing your search filter
-                {canWrite ? " or create a new event above." : "."}
-              </p>
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="description"
+                className="text-xs font-semibold text-[#181743]"
+              >
+                Description
+              </label>
+              <textarea
+                id="description"
+                name="description"
+                rows={3}
+                placeholder="Describe what students will learn or do..."
+                value={form.description}
+                onChange={handleFormChange}
+                className={`w-full rounded-lg border bg-white p-3 text-sm text-[#181743] outline-none placeholder:text-[#5D5C7E]/75 focus:border-[#5948DC] focus:ring-2 focus:ring-[#5948DC]/20 ${
+                  formErrors.description ? "border-red-500" : "border-[#DDD9F2]"
+                }`}
+              />
+              {formErrors.description && (
+                <p className="text-xs text-red-600">{formErrors.description}</p>
+              )}
             </div>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {events.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-5"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex rounded-full border border-brand-100 bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
-                        {item.category}
-                      </span>
-                      <span className="text-xs font-medium text-slate-500">
-                        Capacity: {item.capacity}
+
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={closeForm}>
+                Cancel
+              </Button>
+              <Button type="submit" size="sm" disabled={submitting}>
+                {submitting
+                  ? "Saving..."
+                  : editingId
+                    ? "Save Changes"
+                    : "Create Event"}
+              </Button>
+            </div>
+          </form>
+        </Card>
+      )}
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <input
+          type="search"
+          aria-label="Search events"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search events by title, venue, or topic..."
+          className="min-h-10 w-full rounded-lg border border-[#DDD9F2] bg-white px-3.5 text-sm text-[#181743] outline-none placeholder:text-[#5D5C7E]/75 focus:border-[#5948DC] focus:ring-2 focus:ring-[#5948DC]/20 sm:max-w-sm"
+        />
+
+        <div className="flex flex-wrap gap-2">
+          {CATEGORIES.map((category) => (
+            <Chip
+              key={category}
+              selected={selectedCategory === category}
+              onClick={() => setSelectedCategory(category)}
+            >
+              {category}
+            </Chip>
+          ))}
+        </div>
+      </div>
+
+      {loading ? (
+        <Card className="py-10 text-center text-sm text-[#5D5C7E]">
+          Loading campus events...
+        </Card>
+      ) : events.length === 0 ? (
+        <Card className="py-10 text-center">
+          <p className="font-bold text-[#181743]">No events found</p>
+          <p className="mt-1 text-xs text-[#5D5C7E]">
+            Try clearing your search or selecting another category.
+          </p>
+        </Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {events.map((item) => {
+            const { month, day, time } = getDateParts(item.event_date);
+            const registered = registeredEvents.includes(item.id);
+            const baseAttendees = item.attendees ?? Math.min(item.capacity, 18);
+            const attendeeCount = baseAttendees + (registered ? 1 : 0);
+
+            return (
+              <Card
+                key={item.id}
+                hoverable
+                className="flex flex-col justify-between p-5"
+              >
+                <div className="flex gap-4">
+                  <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl border border-[#E2DFFB] bg-[#F0EFFD] text-center">
+                    <span className="text-[10px] font-bold tracking-wider text-[#5948DC]">
+                      {month}
+                    </span>
+                    <span className="font-display text-lg leading-none font-bold text-[#181743] tabular-nums">
+                      {day}
+                    </span>
+                  </div>
+
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Chip>{item.category}</Chip>
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-[#5D5C7E] tabular-nums">
+                        <Users className="h-3.5 w-3.5" strokeWidth={1.8} />
+                        {attendeeCount} / {item.capacity}
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-bold text-navy-900">
+                    <h2 className="text-base font-bold text-[#181743]">
                       {item.title}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-slate-600">
+                    </h2>
+                    <p className="text-xs leading-relaxed text-[#5D5C7E]">
                       {item.description}
                     </p>
 
-                    <div className="space-y-1 pt-1 text-xs text-slate-600">
-                      <p>
-                        <span className="font-semibold text-slate-800">
-                          When:
-                        </span>{" "}
-                        {formatEventDate(item.event_date)}
-                      </p>
-                      <p>
-                        <span className="font-semibold text-slate-800">
-                          Where:
-                        </span>{" "}
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs text-[#5D5C7E]">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5" strokeWidth={1.8} />
+                        {time}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="h-3.5 w-3.5" strokeWidth={1.8} />
                         {item.location}
-                      </p>
-                      <p>
-                        <span className="font-semibold text-slate-800">
-                          Posted by:
-                        </span>{" "}
-                        {item.creator_name
-                          ? `${item.creator_name} (${item.creator_role})`
-                          : "CampusConnect Team"}
-                      </p>
+                      </span>
                     </div>
                   </div>
+                </div>
 
-                  {(canWrite || canDelete) && (
-                    <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200 pt-3">
-                      {canWrite && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => openEditForm(item)}
-                        >
-                          Edit
-                        </Button>
-                      )}
-                      {canDelete && (
-                        <Button
-                          size="sm"
-                          variant="danger"
-                          onClick={() => handleDelete(item)}
-                        >
-                          Delete
-                        </Button>
-                      )}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E3F3] pt-3">
+                  <Button
+                    size="sm"
+                    variant={registered ? "outline" : "primary"}
+                    onClick={() => toggleEventRegistration(item.id)}
+                  >
+                    {registered ? (
+                      <>
+                        <Check
+                          className="h-3.5 w-3.5 text-[#15803D]"
+                          strokeWidth={2}
+                        />
+                        <span>Registered</span>
+                      </>
+                    ) : (
+                      <span>Register</span>
+                    )}
+                  </Button>
+
+                  {isAdmin && (
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        aria-label={`Edit ${item.title}`}
+                        onClick={() => openEditForm(item)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" strokeWidth={1.8} />
+                        <span>Edit</span>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="danger"
+                        aria-label={`Delete ${item.title}`}
+                        onClick={() => handleDelete(item)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
+                        <span>Delete</span>
+                      </Button>
                     </div>
                   )}
                 </div>
-              ))}
-            </div>
-          )}
-        </Card>
-      </Container>
-    </section>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
