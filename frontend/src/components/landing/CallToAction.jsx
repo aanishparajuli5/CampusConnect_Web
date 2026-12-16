@@ -1,24 +1,32 @@
 import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import Container from "../layout/Container";
 import Button from "../ui/Button";
 
 export default function CallToAction() {
   return (
-    <section className="py-16 sm:py-20">
+    <section className="bg-[#F4F3FC] pb-16 sm:pb-20">
       <Container>
-        <div className="rounded-3xl bg-gradient-to-r from-navy-900 via-brand-700 to-accent-600 px-6 py-12 text-center shadow-sm sm:px-12">
-          <h2 className="text-3xl font-bold text-white sm:text-4xl">
-            Ready to find your campus circle?
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-indigo-100">
-            Create your profile, pick your interests, and start connecting with
-            peers today.
-          </p>
-          <div className="mt-8 flex justify-center">
-            <Button as={Link} to="/register" size="lg" variant="light">
-              Create an account
-            </Button>
+        <div className="flex flex-col justify-between gap-6 rounded-xl border border-[#211F60] bg-[#211F60] px-6 py-10 text-white sm:flex-row sm:items-center sm:px-10 sm:py-12">
+          <div className="max-w-xl">
+            <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Ready to find your campus circle?
+            </h2>
+            <p className="mt-2 text-sm text-white/75 sm:text-base">
+              Create your profile, pick your interests, and start connecting
+              with peers today.
+            </p>
           </div>
+          <Button
+            as={Link}
+            to="/register"
+            size="lg"
+            variant="light"
+            className="shrink-0"
+          >
+            <span>Create an account</span>
+            <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
+          </Button>
         </div>
       </Container>
     </section>
