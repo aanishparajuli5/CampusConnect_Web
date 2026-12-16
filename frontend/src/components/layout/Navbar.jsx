@@ -35,7 +35,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-[#E5E3F3] bg-white">
       <Container className="flex h-16 items-center justify-between">
         <Link to="/" className="shrink-0">
           <Logo />
