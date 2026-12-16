@@ -1,4 +1,26 @@
+import bcrypt from "bcryptjs";
 import pool from "../config/db.js";
+
+const DEMO_USERS = [
+  {
+    name: "Campus Admin",
+    email: "admin@campusconnect.edu",
+    password: "Password123!",
+    role: "admin",
+  },
+  {
+    name: "Prof. Aarav Sharma",
+    email: "teacher@campusconnect.edu",
+    password: "Password123!",
+    role: "teacher",
+  },
+  {
+    name: "Aayusha Adhikari",
+    email: "student@campusconnect.edu",
+    password: "Password123!",
+    role: "student",
+  },
+];
 
 export async function createUsersTable() {
   await pool.query(`
@@ -12,6 +34,18 @@ export async function createUsersTable() {
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     )
   `);
+}
+
+export async function seedDefaultUsers() {
+  for (const demo of DEMO_USERS) {
+    const passwordHash = await bcrypt.hash(demo.password, 10);
+    await pool.query(
+      `INSERT INTO users (name, email, password_hash, role)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (email) DO NOTHING`,
+      [demo.name, demo.email, passwordHash, demo.role]
+    );
+  }
 }
 
 const PUBLIC_COLUMNS = "id, name, email, role, created_at";
