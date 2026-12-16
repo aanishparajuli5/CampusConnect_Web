@@ -36,7 +36,6 @@ const INITIAL_FORM = {
 
 const ROLE_PERMISSIONS = {
   admin: "Full CRUD access: view, create, edit, and delete any campus event.",
-  teacher: "Manage access: view, create, and edit campus events (delete is admin-only).",
   student: "Read-only access: browse and search upcoming campus events.",
 };
 
@@ -66,7 +65,7 @@ function formatEventDate(value) {
 export default function Events() {
   const { user } = useAuth();
   const role = user?.role?.toLowerCase() || "student";
-  const canWrite = role === "admin" || role === "teacher";
+  const canWrite = role === "admin";
   const canDelete = role === "admin";
 
   const [events, setEvents] = useState([]);

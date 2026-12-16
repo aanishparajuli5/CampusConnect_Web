@@ -6,7 +6,7 @@ import Alert from "../components/ui/Alert";
 import { useAuth } from "../hooks/useAuth";
 import { deleteUser, fetchUsers, updateUserRole } from "../api/users";
 
-const ROLES = ["student", "teacher", "admin"];
+const ROLES = ["student", "admin"];
 
 function formatDate(value) {
   if (!value) return "—";
@@ -95,10 +95,8 @@ export default function Admin() {
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Only administrators can access this page, assign roles (
-            <span className="font-medium text-navy-900">
-              student, teacher, admin
-            </span>
-            ), or remove accounts.
+            <span className="font-medium text-navy-900">student, admin</span>),
+            or remove accounts.
           </p>
         </Card>
 
