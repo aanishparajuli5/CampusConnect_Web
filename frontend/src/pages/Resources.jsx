@@ -1,176 +1,260 @@
 import { useState } from "react";
-import Container from "../components/layout/Container";
+import {
+  FileText,
+  Link2,
+  Download,
+  Upload,
+  Plus,
+  ChevronUp,
+} from "lucide-react";
 import Card from "../components/ui/Card";
+import Chip from "../components/ui/Chip";
 import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
+import { useAuth } from "../hooks/useAuth";
+import { useCampus } from "../hooks/useCampus";
 
-const SUBJECTS = ["All", "Software Engineering", "Databases", "AI & ML", "Networking"];
-
-const INITIAL_RESOURCES = [
-  {
-    id: 1,
-    title: "REST API & Express 5 Study Guide",
-    subject: "Software Engineering",
-    author: "Prof. Aarav Sharma",
-    pages: 24,
-    size: "1.8 MB",
-    summary:
-      "Concise notes covering Express middleware, error handling, JWT cookies, and RBAC route guards.",
-  },
-  {
-    id: 2,
-    title: "PostgreSQL Joins, Constraints & Indexing PDF",
-    subject: "Databases",
-    author: "Bhagirath Poudel",
-    pages: 19,
-    size: "1.2 MB",
-    summary:
-      "Schema design cheatsheet with foreign keys, CHECK constraints, and parameterized queries.",
-  },
-  {
-    id: 3,
-    title: "Supervised Learning Evaluation Notes",
-    subject: "AI & ML",
-    author: "Sashank Karki",
-    pages: 31,
-    size: "2.4 MB",
-    summary:
-      "Covers confusion matrices, precision/recall, cross-validation, and overfitting remedies.",
-  },
-  {
-    id: 4,
-    title: "HTTP, TLS & Cookie Security Basics",
-    subject: "Networking",
-    author: "Aadhar Shrestha",
-    pages: 15,
-    size: "980 KB",
-    summary:
-      "Walkthrough of CORS, SameSite cookies, httpOnly flags, and session protection.",
-  },
+const CATEGORIES = [
+  "All",
+  "Notes",
+  "Projects",
+  "Study Material",
+  "Links",
+  "Tutorials",
 ];
+const UPLOAD_CATEGORIES = CATEGORIES.filter((c) => c !== "All");
 
 export default function Resources() {
-  const [subject, setSubject] = useState("All");
-  const [search, setSearch] = useState("");
-  const [savedIds, setSavedIds] = useState([]);
+  const { user } = useAuth();
+  const { resources, addResource } = useCampus();
+
+  const [activeTab, setActiveTab] = useState("All");
+  const [uploadOpen, setUploadOpen] = useState(true);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState("Notes");
+  const [fileName, setFileName] = useState("");
+  const [link, setLink] = useState("");
   const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
 
-  const filtered = INITIAL_RESOURCES.filter((res) => {
-    const matchesSubject = subject === "All" || res.subject === subject;
-    const q = search.trim().toLowerCase();
-    const matchesSearch =
-      !q ||
-      res.title.toLowerCase().includes(q) ||
-      res.summary.toLowerCase().includes(q) ||
-      res.author.toLowerCase().includes(q);
-    return matchesSubject && matchesSearch;
-  });
+  const filtered = resources.filter(
+    (item) => activeTab === "All" || item.category === activeTab
+  );
 
-  function toggleBookmark(item) {
-    const exists = savedIds.includes(item.id);
-    setSavedIds((prev) =>
-      exists ? prev.filter((id) => id !== item.id) : [...prev, item.id]
-    );
-    setNotice(
-      exists
-        ? `Removed "${item.title}" from saved resources.`
-        : `Saved "${item.title}" to your bookmarks.`
-    );
+  function handleUpload(e) {
+    e.preventDefault();
+    setError("");
+    setNotice("");
+
+    if (title.trim().length < 2) {
+      setError("Please enter a resource title (at least 2 characters).");
+      return;
+    }
+    if (description.trim().length < 4) {
+      setError("Please enter a short description.");
+      return;
+    }
+
+    const newItem = {
+      id: Date.now(),
+      title: title.trim(),
+      category,
+      type: link.trim() && !fileName ? "Link" : "PDF",
+      author: user?.name || "Campus Student",
+      description: description.trim(),
+      link: link.trim(),
+    };
+
+    addResource(newItem);
+    setTitle("");
+    setDescription("");
+    setCategory("Notes");
+    setFileName("");
+    setLink("");
+    setNotice(`Uploaded "${newItem.title}" to Student Resources.`);
   }
 
+  function addSampleResource() {
+    setError("");
+    const sample = {
+      id: Date.now(),
+      title: "Operating Systems Deadlock Summary",
+      category: "Study Material",
+      type: "PDF",
+      author: user?.name || "Nisha Tamang",
+      description: "Banker's algorithm walkthrough and concurrency flashcards.",
+      link: "",
+    };
+    addResource(sample);
+    setNotice(`Added sample resource "${sample.title}".`);
+  }
+
+  function handleDownload(item) {
+    setError("");
+    if (item.link) {
+      window.open(item.link, "_blank", "noopener,noreferrer");
+      return;
+    }
+    setNotice(`Downloaded "${item.title}" (${item.type}).`);
+  }
+
+  const inputClass =
+    "min-h-10 w-full rounded-lg border border-[#DDD9F2] bg-white px-3 text-sm text-[#181743] outline-none placeholder:text-[#5D5C7E]/75 focus:border-[#5948DC] focus:ring-2 focus:ring-[#5948DC]/20";
+
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-slate-50 py-10 sm:py-12">
-      <Container className="max-w-5xl space-y-6">
-        <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
-              PDF Resource Sharing
-            </p>
-            <h1 className="mt-1 text-2xl font-bold text-navy-900">
-              Study Notes &amp; Resources
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Browse verified PDF study guides shared by peers and instructors.
-            </p>
-          </div>
-          <span className="inline-flex rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-            {savedIds.length} bookmarked
-          </span>
-        </Card>
+    <div className="mx-auto max-w-6xl space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-[#181743]">
+            Student Resources
+          </h1>
+          <p className="mt-1 text-xs text-[#5D5C7E]">
+            Share useful learning materials with other students.
+          </p>
+        </div>
 
-        {notice && <Alert type="success">{notice}</Alert>}
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={addSampleResource}>
+            <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+            <span>Add Sample Resource</span>
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => setUploadOpen((prev) => !prev)}
+            aria-expanded={uploadOpen}
+          >
+            {uploadOpen ? (
+              <ChevronUp className="h-3.5 w-3.5" strokeWidth={2} />
+            ) : (
+              <Upload className="h-3.5 w-3.5" strokeWidth={2} />
+            )}
+            <span>{uploadOpen ? "Hide Upload" : "Upload Resource"}</span>
+          </Button>
+        </div>
+      </div>
 
-        <Card className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {notice && <Alert type="success">{notice}</Alert>}
+      {error && <Alert type="error">{error}</Alert>}
+
+      {uploadOpen && (
+        <Card className="space-y-3 p-5">
+          <h2 className="text-sm font-bold text-[#181743]">Upload a resource</h2>
+          <form onSubmit={handleUpload} className="space-y-3">
             <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search study notes by title or author..."
-              className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 sm:max-w-sm"
+              type="text"
+              aria-label="Resource title"
+              placeholder="Title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className={inputClass}
             />
-            <div className="flex flex-wrap gap-2">
-              {SUBJECTS.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setSubject(s)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                    subject === s
-                      ? "bg-brand-600 text-white"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                  }`}
-                >
-                  {s}
-                </button>
-              ))}
+            <textarea
+              rows={2}
+              aria-label="Resource description"
+              placeholder="Description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full rounded-lg border border-[#DDD9F2] bg-white p-3 text-sm text-[#181743] outline-none placeholder:text-[#5D5C7E]/75 focus:border-[#5948DC] focus:ring-2 focus:ring-[#5948DC]/20"
+            />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <select
+                aria-label="Resource category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className={inputClass}
+              >
+                {UPLOAD_CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="file"
+                aria-label="Choose file"
+                onChange={(e) => setFileName(e.target.files?.[0]?.name || "")}
+                className="flex min-h-10 w-full items-center rounded-lg border border-[#DDD9F2] bg-white px-3 py-1.5 text-xs text-[#5D5C7E] file:mr-3 file:rounded file:border file:border-[#DDD9F2] file:bg-[#F4F3FC] file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-[#181743]"
+              />
             </div>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            {filtered.map((item) => {
-              const saved = savedIds.includes(item.id);
-              return (
-                <div
-                  key={item.id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-5"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full border border-brand-100 bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
-                        {item.subject}
-                      </span>
-                      <span className="text-xs text-slate-500">
-                        PDF • {item.pages} pages • {item.size}
-                      </span>
-                    </div>
-                    <h2 className="text-lg font-bold text-navy-900">
-                      {item.title}
-                    </h2>
-                    <p className="text-sm text-slate-600">{item.summary}</p>
-                    <p className="text-xs text-slate-500">
-                      Uploaded by{" "}
-                      <span className="font-medium text-slate-700">
-                        {item.author}
-                      </span>
-                    </p>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200 pt-3">
-                    <Button
-                      size="sm"
-                      variant={saved ? "outline" : "primary"}
-                      onClick={() => toggleBookmark(item)}
-                    >
-                      {saved ? "Bookmarked" : "Save Resource"}
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+            <input
+              type="url"
+              aria-label="Optional resource link"
+              placeholder="...or paste a link (optional)"
+              value={link}
+              onChange={(e) => setLink(e.target.value)}
+              className={inputClass}
+            />
+            <div>
+              <Button type="submit" size="sm">
+                <Upload className="h-3.5 w-3.5" strokeWidth={2} />
+                <span>Upload</span>
+              </Button>
+            </div>
+          </form>
         </Card>
-      </Container>
-    </section>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        {CATEGORIES.map((tab) => (
+          <Chip
+            key={tab}
+            selected={activeTab === tab}
+            onClick={() => setActiveTab(tab)}
+          >
+            {tab}
+          </Chip>
+        ))}
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((item) => {
+          const isLink = item.type === "Link";
+          return (
+            <Card
+              key={item.id}
+              hoverable
+              className="flex flex-col justify-between p-4"
+            >
+              <div className="space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F0EFFD] text-[#5948DC]">
+                      {isLink ? (
+                        <Link2 className="h-3.5 w-3.5" strokeWidth={2} />
+                      ) : (
+                        <FileText className="h-3.5 w-3.5" strokeWidth={2} />
+                      )}
+                    </span>
+                    <h3 className="text-[15px] font-bold text-[#181743]">
+                      {item.title}
+                    </h3>
+                  </div>
+                  <Chip>{item.type}</Chip>
+                </div>
+
+                <p className="text-[11px] font-medium text-[#5D5C7E]">
+                  {item.category} • by {item.author}
+                </p>
+                <p className="text-xs leading-relaxed text-[#5D5C7E]">
+                  {item.description}
+                </p>
+              </div>
+
+              <div className="mt-4">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleDownload(item)}
+                >
+                  <Download className="h-3.5 w-3.5" strokeWidth={1.8} />
+                  <span>{isLink ? "Open Link" : "Download"}</span>
+                </Button>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+    </div>
   );
 }

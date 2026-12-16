@@ -1,240 +1,181 @@
 import { useState } from "react";
-import Container from "../components/layout/Container";
+import { ArrowLeft, Search, Send } from "lucide-react";
 import Card from "../components/ui/Card";
+import Avatar from "../components/ui/Avatar";
 import Button from "../components/ui/Button";
-
-const INITIAL_REQUESTS = [
-  {
-    id: 101,
-    name: "Prakriti Lama",
-    course: "BA Digital Design • UI/UX",
-  },
-];
-
-const INITIAL_THREADS = [
-  {
-    id: 1,
-    name: "Aayusha Adhikari",
-    role: "Student",
-    messages: [
-      {
-        id: 1,
-        sender: "them",
-        text: "Hey! Are you joining Friday's React & Node workshop?",
-        time: "10:15 AM",
-      },
-      {
-        id: 2,
-        sender: "me",
-        text: "Yes, planning to! Let's review the RBAC endpoints beforehand.",
-        time: "10:18 AM",
-      },
-    ],
-  },
-  {
-    id: 2,
-    name: "Sashank Karki",
-    role: "Student",
-    messages: [
-      {
-        id: 1,
-        sender: "them",
-        text: "I uploaded the Supervised Learning PDF notes in Resources.",
-        time: "Yesterday",
-      },
-    ],
-  },
-];
+import { useCampus } from "../hooks/useCampus";
 
 export default function Messages() {
-  const [requests, setRequests] = useState(INITIAL_REQUESTS);
-  const [threads, setThreads] = useState(INITIAL_THREADS);
-  const [activeId, setActiveId] = useState(INITIAL_THREADS[0].id);
+  const { threads, sendMessage, markThreadRead } = useCampus();
+  const [activeId, setActiveId] = useState(3);
+  const [mobileView, setMobileView] = useState("list");
+  const [search, setSearch] = useState("");
   const [draft, setDraft] = useState("");
 
-  const activeThread = threads.find((t) => t.id === activeId) || threads[0];
+  const filtered = threads.filter((t) =>
+    t.name.toLowerCase().includes(search.trim().toLowerCase())
+  );
+  const activeThread =
+    threads.find((t) => t.id === activeId) || filtered[0] || threads[0];
 
-  function handleAcceptRequest(req) {
-    setRequests((prev) => prev.filter((item) => item.id !== req.id));
-    const newThread = {
-      id: req.id,
-      name: req.name,
-      role: "Student",
-      messages: [
-        {
-          id: 1,
-          sender: "them",
-          text: `Thanks for connecting! Excited to collaborate.`,
-          time: "Just now",
-        },
-      ],
-    };
-    setThreads((prev) => [newThread, ...prev]);
-    setActiveId(newThread.id);
+  function selectThread(thread) {
+    setActiveId(thread.id);
+    markThreadRead(thread.id);
+    setMobileView("chat");
   }
 
-  function handleDeclineRequest(id) {
-    setRequests((prev) => prev.filter((item) => item.id !== id));
-  }
-
-  function handleSendMessage(e) {
+  function handleSend(e) {
     e.preventDefault();
-    const text = draft.trim();
-    if (!text || !activeThread) return;
-
-    setThreads((prev) =>
-      prev.map((thread) =>
-        thread.id === activeThread.id
-          ? {
-              ...thread,
-              messages: [
-                ...thread.messages,
-                {
-                  id: Date.now(),
-                  sender: "me",
-                  text,
-                  time: new Date().toLocaleTimeString([], {
-                    hour: "numeric",
-                    minute: "2-digit",
-                  }),
-                },
-              ],
-            }
-          : thread
-      )
-    );
+    if (!draft.trim() || !activeThread) return;
+    sendMessage(activeThread.id, draft);
     setDraft("");
   }
 
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-slate-50 py-10 sm:py-12">
-      <Container className="max-w-5xl space-y-6">
-        <Card>
-          <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
-            Controlled Messaging
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-navy-900">
-            Connections &amp; Messages
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Accept connection invites first, then chat directly with connected
-            peers.
-          </p>
-        </Card>
+    <div className="mx-auto max-w-6xl space-y-5">
+      <div>
+        <h1 className="text-2xl font-bold text-[#181743]">Messages</h1>
+        <p className="mt-1 text-xs text-[#5D5C7E]">
+          Chat directly with accepted campus connections.
+        </p>
+      </div>
 
-        {requests.length > 0 && (
-          <Card className="space-y-3">
-            <h2 className="text-sm font-semibold tracking-wider text-slate-500 uppercase">
-              Pending Connection Requests ({requests.length})
-            </h2>
-            <div className="divide-y divide-slate-100">
-              {requests.map((req) => (
-                <div
-                  key={req.id}
-                  className="flex flex-col gap-3 py-2 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div>
-                    <p className="font-semibold text-navy-900">{req.name}</p>
-                    <p className="text-xs text-slate-500">{req.course}</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button size="sm" onClick={() => handleAcceptRequest(req)}>
-                      Accept
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleDeclineRequest(req.id)}
-                    >
-                      Decline
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Card>
-        )}
+      <Card className="grid min-h-[32rem] overflow-hidden p-0 md:grid-cols-[18rem_1fr]">
+        <div
+          className={`flex-col border-b border-[#E5E3F3] p-3 md:flex md:border-r md:border-b-0 ${
+            mobileView === "chat" ? "hidden md:flex" : "flex"
+          }`}
+        >
+          <div className="relative mb-3">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#5D5C7E]"
+              strokeWidth={1.8}
+            />
+            <input
+              type="search"
+              aria-label="Search conversations"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search conversations..."
+              className="min-h-9 w-full rounded-lg border border-[#DDD9F2] bg-[#F4F3FC]/60 pr-3 pl-8 text-xs text-[#181743] outline-none placeholder:text-[#5D5C7E]/75 focus:border-[#5948DC] focus:bg-white"
+            />
+          </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
-          <Card className="space-y-2 md:col-span-1">
-            <h2 className="text-sm font-semibold tracking-wider text-slate-500 uppercase">
-              Connected Peers
-            </h2>
-            <div className="space-y-1.5 pt-1">
-              {threads.map((thread) => (
+          <div className="space-y-1">
+            {filtered.map((thread) => {
+              const isActive = thread.id === activeThread?.id;
+              const lastMsg =
+                thread.messages[thread.messages.length - 1]?.text || "";
+              return (
                 <button
                   key={thread.id}
                   type="button"
-                  onClick={() => setActiveId(thread.id)}
-                  className={`w-full rounded-xl px-3.5 py-2.5 text-left transition-colors ${
-                    thread.id === activeThread?.id
-                      ? "bg-brand-50 text-brand-700 ring-1 ring-brand-100"
-                      : "hover:bg-slate-100 text-navy-900"
+                  onClick={() => selectThread(thread)}
+                  className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-left transition-colors ${
+                    isActive ? "bg-[#F0EFFD]" : "hover:bg-[#F4F3FC]"
                   }`}
                 >
-                  <p className="font-semibold">{thread.name}</p>
-                  <p className="truncate text-xs text-slate-500">
-                    {thread.messages[thread.messages.length - 1]?.text}
-                  </p>
-                </button>
-              ))}
-            </div>
-          </Card>
-
-          <Card className="flex flex-col justify-between space-y-4 md:col-span-2">
-            <div>
-              <div className="border-b border-slate-200 pb-3">
-                <h2 className="font-bold text-navy-900">
-                  {activeThread?.name}
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Connected peer • {activeThread?.role}
-                </p>
-              </div>
-
-              <div className="mt-4 max-h-72 space-y-3 overflow-y-auto pr-1">
-                {activeThread?.messages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`flex flex-col ${
-                      msg.sender === "me" ? "items-end" : "items-start"
-                    }`}
-                  >
-                    <div
-                      className={`max-w-sm rounded-2xl px-4 py-2.5 text-sm ${
-                        msg.sender === "me"
-                          ? "bg-brand-600 text-white"
-                          : "bg-slate-100 text-slate-800"
-                      }`}
-                    >
-                      {msg.text}
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <Avatar
+                      name={thread.name}
+                      colorIndex={thread.colorIndex}
+                      online={thread.online}
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold text-[#181743]">
+                        {thread.name}
+                      </p>
+                      <p className="truncate text-[11px] text-[#5D5C7E]">
+                        {lastMsg}
+                      </p>
                     </div>
-                    <span className="mt-1 text-[11px] text-slate-400">
-                      {msg.time}
-                    </span>
                   </div>
-                ))}
-              </div>
-            </div>
-
-            <form
-              onSubmit={handleSendMessage}
-              className="flex gap-2 border-t border-slate-200 pt-3"
-            >
-              <input
-                type="text"
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                placeholder="Write a message..."
-                className="min-h-10 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
-              />
-              <Button type="submit" size="sm">
-                Send
-              </Button>
-            </form>
-          </Card>
+                  {thread.unread > 0 && (
+                    <span className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-[#5948DC] px-1 text-[10px] font-bold text-white tabular-nums">
+                      {thread.unread}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </Container>
-    </section>
+
+        <div
+          className={`flex-col justify-between ${
+            mobileView === "list" ? "hidden md:flex" : "flex"
+          }`}
+        >
+          <div className="flex items-center gap-3 border-b border-[#E5E3F3] px-4 py-3.5 sm:px-5">
+            <button
+              type="button"
+              onClick={() => setMobileView("list")}
+              aria-label="Back to conversations"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E3F3] text-[#181743] hover:bg-[#F0EFFD] md:hidden"
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+            </button>
+
+            <Avatar
+              name={activeThread?.name}
+              colorIndex={activeThread?.colorIndex}
+              size="sm"
+              online={activeThread?.online}
+            />
+            <div>
+              <p className="text-sm font-bold text-[#181743]">
+                {activeThread?.name}
+              </p>
+              <p className="text-[11px] text-[#5D5C7E]">
+                {activeThread?.course} •{" "}
+                {activeThread?.online ? "Online" : "Offline"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex-1 space-y-3 overflow-y-auto p-4 sm:p-5">
+            {activeThread?.messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex flex-col ${
+                  msg.sender === "me" ? "items-end" : "items-start"
+                }`}
+              >
+                <div
+                  className={`max-w-md rounded-xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                    msg.sender === "me"
+                      ? "bg-[#5948DC] text-white"
+                      : "border border-[#E5E3F3] bg-[#F4F3FC] text-[#181743]"
+                  }`}
+                >
+                  {msg.text}
+                </div>
+                <span className="mt-1 text-[10px] text-[#5D5C7E] tabular-nums">
+                  {msg.time}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <form
+            onSubmit={handleSend}
+            className="flex gap-2 border-t border-[#E5E3F3] p-3.5"
+          >
+            <input
+              type="text"
+              aria-label="Type a message"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="Type a message..."
+              className="min-h-10 flex-1 rounded-lg border border-[#DDD9F2] bg-white px-3 text-sm text-[#181743] outline-none placeholder:text-[#5D5C7E]/75 focus:border-[#5948DC] focus:ring-2 focus:ring-[#5948DC]/20"
+            />
+            <Button type="submit" size="sm">
+              <Send className="h-3.5 w-3.5" strokeWidth={2} />
+              <span>Send</span>
+            </Button>
+          </form>
+        </div>
+      </Card>
+    </div>
   );
 }
