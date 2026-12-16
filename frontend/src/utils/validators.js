@@ -13,7 +13,7 @@ export function validateLogin({ email, password }) {
   return errors;
 }
 
-export function validateRegister({ name, email, password, confirmPassword }) {
+export function validateRegister({ name, email, role, password, confirmPassword }) {
   const errors = {};
   const trimmedName = name.trim();
   if (trimmedName.length < 2) {
@@ -25,6 +25,9 @@ export function validateRegister({ name, email, password, confirmPassword }) {
     errors.email = "Email is required";
   } else if (!EMAIL_REGEX.test(email.trim())) {
     errors.email = "Enter a valid email address";
+  }
+  if (role && role !== "student" && role !== "admin") {
+    errors.role = "Role must be student or admin";
   }
   if (password.length < 8) {
     errors.password = "Password must be at least 8 characters";

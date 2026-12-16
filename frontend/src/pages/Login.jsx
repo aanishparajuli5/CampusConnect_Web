@@ -10,7 +10,6 @@ import { validateLogin } from "../utils/validators";
 
 const DEMO_ACCOUNTS = [
   { label: "Admin", email: "admin@campusconnect.edu", password: "Password123!" },
-  { label: "Teacher", email: "teacher@campusconnect.edu", password: "Password123!" },
   { label: "Student", email: "student@campusconnect.edu", password: "Password123!" },
 ];
 
@@ -105,7 +104,7 @@ export default function Login() {
           <p className="text-xs font-semibold text-slate-500 uppercase">
             Quick Fill Demo Accounts
           </p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
+          <div className="mt-2 grid grid-cols-2 gap-2">
             {DEMO_ACCOUNTS.map((account) => (
               <button
                 key={account.label}
