@@ -8,6 +8,12 @@ import Button from "../components/ui/Button";
 import { useAuth } from "../hooks/useAuth";
 import { validateLogin } from "../utils/validators";
 
+const DEMO_ACCOUNTS = [
+  { label: "Admin", email: "admin@campusconnect.edu", password: "Password123!" },
+  { label: "Teacher", email: "teacher@campusconnect.edu", password: "Password123!" },
+  { label: "Student", email: "student@campusconnect.edu", password: "Password123!" },
+];
+
 export default function Login() {
   const { login } = useAuth();
   const location = useLocation();
@@ -25,6 +31,12 @@ export default function Login() {
     if (serverError) {
       setServerError("");
     }
+  }
+
+  function fillDemoAccount(account) {
+    setForm({ email: account.email, password: account.password });
+    setErrors({});
+    setServerError("");
   }
 
   async function handleSubmit(e) {
@@ -88,6 +100,24 @@ export default function Login() {
         <Button type="submit" className="w-full" disabled={submitting}>
           {submitting ? "Logging in..." : "Log in"}
         </Button>
+
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <p className="text-xs font-semibold text-slate-500 uppercase">
+            Quick Fill Demo Accounts
+          </p>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {DEMO_ACCOUNTS.map((account) => (
+              <button
+                key={account.label}
+                type="button"
+                onClick={() => fillDemoAccount(account)}
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-navy-900 transition-colors hover:border-brand-500 hover:text-brand-700"
+              >
+                {account.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </form>
     </AuthCard>
   );
