@@ -1,24 +1,26 @@
-export default function Logo({ light = false, size = "md" }) {
+export default function Logo({ light = false, compact = false, size = "md" }) {
   const iconBox =
-    size === "lg" ? "h-10 w-12 rounded-xl" : "h-8 w-10 rounded-lg";
-  const textSize = size === "lg" ? "text-2xl" : "text-lg";
+    size === "lg" ? "h-9 w-11 rounded-lg" : "h-8 w-9 rounded-lg";
+  const textSize = size === "lg" ? "text-xl" : "text-base";
 
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
       <span
-        className={`inline-flex items-center justify-center gap-1 bg-gradient-to-br from-brand-500 to-accent-600 shadow-sm ${iconBox}`}
+        className={`inline-flex shrink-0 items-center justify-center gap-1 bg-[#5948DC] ${iconBox}`}
         aria-hidden="true"
       >
-        <span className="h-3.5 w-3.5 rounded-full border-2 border-white/95" />
-        <span className="h-3.5 w-3.5 rounded-full border-2 border-white/95" />
+        <span className="h-3 w-3 rounded-full border-2 border-white" />
+        <span className="h-3 w-3 rounded-full border-2 border-white" />
       </span>
-      <span
-        className={`font-bold tracking-tight ${textSize} ${
-          light ? "text-white" : "text-navy-900"
-        }`}
-      >
-        Campus<span className={light ? "text-indigo-300" : "text-brand-600"}>Connect</span>
-      </span>
+      {!compact && (
+        <span
+          className={`font-display font-bold tracking-tight ${textSize} ${
+            light ? "text-white" : "text-[#211F60]"
+          }`}
+        >
+          CampusConnect
+        </span>
+      )}
     </span>
   );
 }

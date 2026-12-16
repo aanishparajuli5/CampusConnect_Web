@@ -24,7 +24,7 @@ export const isRequired = (value) => {
 };
 
 export function validateRegister(body) {
-  const { name, email, password, role } = body ?? {};
+  const { name, email, password } = body ?? {};
 
   if (
     typeof name !== "string" ||
@@ -52,10 +52,6 @@ export function validateRegister(body) {
 
   if (password.length > 72) {
     return "Password must be at most 72 characters";
-  }
-
-  if (role !== undefined && !VALID_ROLES.includes(role)) {
-    return "Role must be student or admin";
   }
 
   return null;

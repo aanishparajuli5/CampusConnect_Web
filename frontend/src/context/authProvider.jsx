@@ -5,6 +5,7 @@ import {
   loginUser,
   logoutUser,
   registerUser,
+  updateProfileUser,
 } from "../api/auth";
 
 export default function AuthProvider({ children }) {
@@ -27,13 +28,21 @@ export default function AuthProvider({ children }) {
     await registerUser(details);
   }
 
+  async function updateProfile(details) {
+    const data = await updateProfileUser(details);
+    setUser(data.user);
+    return data;
+  }
+
   async function logout() {
     await logoutUser();
     setUser(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, register, updateProfile, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );
