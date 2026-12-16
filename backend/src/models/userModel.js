@@ -9,12 +9,6 @@ const DEMO_USERS = [
     role: "admin",
   },
   {
-    name: "Prof. Aarav Sharma",
-    email: "teacher@campusconnect.edu",
-    password: "Password123!",
-    role: "teacher",
-  },
-  {
     name: "Aayusha Adhikari",
     email: "student@campusconnect.edu",
     password: "Password123!",
@@ -30,13 +24,20 @@ export async function createUsersTable() {
       email VARCHAR(255) UNIQUE NOT NULL,
       password_hash TEXT NOT NULL,
       role VARCHAR(20) NOT NULL DEFAULT 'student'
-        CHECK (role IN ('admin', 'teacher', 'student')),
+        CHECK (role IN ('admin', 'student')),
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     )
   `);
+
+  await pool.query(`UPDATE users SET role = 'student' WHERE role NOT IN ('admin', 'student')`);
+  await pool.query(`ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check`);
+  await pool.query(
+    `ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('admin', 'student'))`
+  );
 }
 
 export async function seedDefaultUsers() {
+  await pool.query(`DELETE FROM users WHERE email = 'teacher@campusconnect.edu'`);
   for (const demo of DEMO_USERS) {
     const passwordHash = await bcrypt.hash(demo.password, 10);
     await pool.query(

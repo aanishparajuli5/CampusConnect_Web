@@ -14,8 +14,8 @@ router.use(protect);
 
 router.get("/", getEvents);
 router.get("/:id", getEventById);
-router.post("/", authorize("admin", "teacher"), addEvent);
-router.put("/:id", authorize("admin", "teacher"), editEvent);
+router.post("/", authorize("admin"), addEvent);
+router.put("/:id", authorize("admin"), editEvent);
 router.delete("/:id", authorize("admin"), removeEvent);
 
 export default router;

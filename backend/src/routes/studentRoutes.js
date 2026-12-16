@@ -13,8 +13,8 @@ const router = Router();
 router.get("/", getStudents);
 router.get("/:id", getStudentsById);
 
-router.post("/", authorize("admin", "teacher"), createStudent);
-router.put("/:id", authorize("admin", "teacher"), updateStudent);
+router.post("/", authorize("admin"), createStudent);
+router.put("/:id", authorize("admin"), updateStudent);
 
 router.delete("/:id", authorize("admin"), deleteStudents);
 

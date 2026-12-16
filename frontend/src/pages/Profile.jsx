@@ -8,25 +8,21 @@ const ROLE_CAPABILITIES = [
   {
     action: "Browse Events, Discover Peers & Study Resources",
     student: true,
-    teacher: true,
     admin: true,
   },
   {
     action: "Create & Edit Campus Events",
     student: false,
-    teacher: true,
     admin: true,
   },
   {
     action: "Delete Campus Events",
     student: false,
-    teacher: false,
     admin: true,
   },
   {
     action: "Manage Users & Assign Roles (Admin Panel)",
     student: false,
-    teacher: false,
     admin: true,
   },
 ];
@@ -111,7 +107,6 @@ export default function Profile() {
                 <tr>
                   <th className="py-2.5 pr-4">Capability</th>
                   <th className="px-3 py-2.5 text-center">Student</th>
-                  <th className="px-3 py-2.5 text-center">Teacher</th>
                   <th className="px-3 py-2.5 text-center">Admin</th>
                 </tr>
               </thead>
@@ -123,9 +118,6 @@ export default function Profile() {
                     </td>
                     <td className="px-3 py-3 text-center">
                       {row.student ? "Allowed" : "—"}
-                    </td>
-                    <td className="px-3 py-3 text-center">
-                      {row.teacher ? "Allowed" : "—"}
                     </td>
                     <td className="px-3 py-3 text-center">
                       {row.admin ? "Allowed" : "—"}
