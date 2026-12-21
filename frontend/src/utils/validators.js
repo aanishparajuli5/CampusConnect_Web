@@ -75,3 +75,29 @@ export function validateEventForm({
 
   return errors;
 }
+
+export function validateStudent({ name, course }) {
+  const errors = {};
+  if (name.trim().length < 2) {
+    errors.name = "Name must be at least 2 characters";
+  }
+  if (course.trim().length < 2) {
+    errors.course = "Course must be at least 2 characters";
+  }
+  return errors;
+}
+
+export function validateCourse({ code, title, credits }) {
+  const errors = {};
+  if (code.trim().length < 2 || code.trim().length > 20) {
+    errors.code = "Code must be 2 to 20 characters";
+  }
+  if (title.trim().length < 2 || title.trim().length > 150) {
+    errors.title = "Title must be 2 to 150 characters";
+  }
+  const num = Number(credits);
+  if (!Number.isInteger(num) || num < 1 || num > 6) {
+    errors.credits = "Credits must be between 1 and 6";
+  }
+  return errors;
+}
