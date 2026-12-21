@@ -14,6 +14,10 @@ export function createResource(formData) {
   return api("/resources", { method: "POST", body: formData });
 }
 
+export function updateResource(id, formData) {
+  return api(`/resources/${id}`, { method: "PUT", body: formData });
+}
+
 export function deleteResource(id) {
   return api(`/resources/${id}`, { method: "DELETE" });
 }

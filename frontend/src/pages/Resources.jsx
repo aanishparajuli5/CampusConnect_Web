@@ -4,6 +4,7 @@ import {
   Link2,
   Download,
   Upload,
+  Pencil,
   Trash2,
   Search,
   ChevronUp,
@@ -20,6 +21,7 @@ import {
   deleteResource,
   fetchResources,
   resourceFileUrl,
+  updateResource,
 } from "../api/resources";
 
 const CATEGORIES = [
@@ -44,6 +46,7 @@ export default function Resources() {
   const debouncedSearch = useDebounce(search, 300);
 
   const [uploadOpen, setUploadOpen] = useState(true);
+  const [editingItem, setEditingItem] = useState(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("Notes");
@@ -88,6 +91,29 @@ export default function Resources() {
     };
   }, [activeTab, debouncedSearch]);
 
+  function resetForm() {
+    setEditingItem(null);
+    setTitle("");
+    setDescription("");
+    setCategory("Notes");
+    setFile(null);
+    setFileKey((k) => k + 1);
+    setLink("");
+  }
+
+  function startEdit(item) {
+    setError("");
+    setNotice("");
+    setEditingItem(item);
+    setTitle(item.title || "");
+    setDescription(item.description || "");
+    setCategory(item.category || "Notes");
+    setLink(item.link || "");
+    setFile(null);
+    setFileKey((k) => k + 1);
+    setUploadOpen(true);
+  }
+
   function handleFileChange(e) {
     const chosen = e.target.files?.[0];
     setError("");
@@ -110,7 +136,7 @@ export default function Resources() {
     setFile(chosen);
   }
 
-  async function handleUpload(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     setError("");
     setNotice("");
@@ -123,8 +149,12 @@ export default function Resources() {
       setError("Please enter a short description.");
       return;
     }
-    if (!file && !link.trim()) {
+    if (!editingItem && !file && !link.trim()) {
       setError("Please choose a PDF file or paste a resource link.");
+      return;
+    }
+    if (editingItem && !editingItem.has_file && !file && !link.trim()) {
+      setError("Please attach a PDF file or provide a resource link.");
       return;
     }
 
@@ -135,23 +165,27 @@ export default function Resources() {
     if (file) {
       formData.append("file", file);
     }
-    if (link.trim()) {
-      formData.append("link", link.trim());
-    }
+    formData.append("link", link.trim());
 
     setSubmitting(true);
     try {
-      const data = await createResource(formData);
-      if (data?.resource) {
-        setResources((prev) => [data.resource, ...prev]);
+      if (editingItem) {
+        const data = await updateResource(editingItem.id, formData);
+        if (data?.resource) {
+          setResources((prev) =>
+            prev.map((r) => (r.id === editingItem.id ? data.resource : r))
+          );
+        }
+        setNotice(`Updated "${data?.resource?.title || title.trim()}".`);
+        resetForm();
+      } else {
+        const data = await createResource(formData);
+        if (data?.resource) {
+          setResources((prev) => [data.resource, ...prev]);
+        }
+        setNotice("Resource uploaded to PostgreSQL.");
+        resetForm();
       }
-      setTitle("");
-      setDescription("");
-      setCategory("Notes");
-      setFile(null);
-      setFileKey((k) => k + 1);
-      setLink("");
-      setNotice("Resource uploaded to PostgreSQL.");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -165,6 +199,7 @@ export default function Resources() {
     try {
       await deleteResource(item.id);
       setResources((prev) => prev.filter((r) => r.id !== item.id));
+      if (editingItem?.id === item.id) resetForm();
       setNotice(`Removed "${item.title}".`);
     } catch (err) {
       setError(err.message);
@@ -181,7 +216,9 @@ export default function Resources() {
       window.open(item.link, "_blank", "noopener,noreferrer");
       return;
     }
-    setNotice(`"${item.title}" is a starter summary entry (no PDF attached yet).`);
+    setNotice(
+      `"${item.title}" is a starter summary entry (no PDF attached yet).`
+    );
   }
 
   const inputClass =
@@ -196,12 +233,16 @@ export default function Resources() {
           </h1>
           <p className="mt-1 text-xs text-[#5D5C7E]">
             Upload verified PDF study notes (up to 5 MB) or share helpful links.
+            Owners and admins can edit or remove entries.
           </p>
         </div>
 
         <Button
           size="sm"
-          onClick={() => setUploadOpen((prev) => !prev)}
+          onClick={() => {
+            if (uploadOpen && editingItem) resetForm();
+            setUploadOpen((prev) => !prev);
+          }}
           aria-expanded={uploadOpen}
         >
           {uploadOpen ? (
@@ -218,8 +259,24 @@ export default function Resources() {
 
       {uploadOpen && (
         <Card className="space-y-3 p-5">
-          <h2 className="text-sm font-bold text-[#181743]">Upload a resource</h2>
-          <form onSubmit={handleUpload} className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-[#181743]">
+              {editingItem
+                ? `Edit Resource: ${editingItem.title}`
+                : "Upload a resource"}
+            </h2>
+            {editingItem && (
+              <button
+                type="button"
+                onClick={resetForm}
+                className="text-xs font-semibold text-[#5D5C7E] hover:text-[#181743]"
+              >
+                Cancel Edit
+              </button>
+            )}
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-3">
             <input
               type="text"
               aria-label="Resource title"
@@ -266,11 +323,27 @@ export default function Resources() {
               onChange={(e) => setLink(e.target.value)}
               className={inputClass}
             />
-            <div>
+            <div className="flex flex-wrap gap-2">
               <Button type="submit" size="sm" disabled={submitting}>
                 <Upload className="h-3.5 w-3.5" strokeWidth={2} />
-                <span>{submitting ? "Uploading..." : "Upload"}</span>
+                <span>
+                  {submitting
+                    ? "Saving..."
+                    : editingItem
+                      ? "Save Changes"
+                      : "Upload"}
+                </span>
               </Button>
+              {editingItem && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={resetForm}
+                >
+                  Cancel
+                </Button>
+              )}
             </div>
           </form>
         </Card>
@@ -320,7 +393,7 @@ export default function Resources() {
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {resources.map((item) => {
             const isLink = item.type === "Link" && !item.has_file;
-            const canDelete =
+            const canManage =
               isAdmin || (item.created_by && item.created_by === user?.id);
 
             return (
@@ -370,15 +443,25 @@ export default function Resources() {
                     </span>
                   </Button>
 
-                  {canDelete && (
-                    <Button
-                      size="sm"
-                      variant="danger"
-                      aria-label={`Delete ${item.title}`}
-                      onClick={() => handleDelete(item)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
-                    </Button>
+                  {canManage && (
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        aria-label={`Edit ${item.title}`}
+                        onClick={() => startEdit(item)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" strokeWidth={1.8} />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="danger"
+                        aria-label={`Delete ${item.title}`}
+                        onClick={() => handleDelete(item)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
+                      </Button>
+                    </div>
                   )}
                 </div>
               </Card>
