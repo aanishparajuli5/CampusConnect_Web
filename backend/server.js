@@ -10,6 +10,7 @@ import userRoutes from "./src/routes/userRoutes.js";
 import profileRoutes from "./src/routes/profileRoutes.js";
 import resourceRoutes from "./src/routes/resourceRoutes.js";
 import courseRoutes from "./src/routes/courseRoutes.js";
+import groupRoutes from "./src/routes/groupRoutes.js";
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
@@ -54,6 +55,7 @@ app.use("/api/profile", protect, profileRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/resources", resourceRoutes);
 app.use("/api/courses", protect, courseRoutes);
+app.use("/api/groups", groupRoutes);
 app.use("/api/users", userRoutes);
 
 app.get("/", (req, res) => {
