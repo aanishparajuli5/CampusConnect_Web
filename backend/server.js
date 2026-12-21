@@ -1,4 +1,5 @@
 import "dotenv/config";
+import path from "node:path";
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
@@ -6,11 +7,15 @@ import studentRoutes from "./src/routes/studentRoutes.js";
 import authRoutes from "./src/routes/authRoutes.js";
 import eventRoutes from "./src/routes/eventRoutes.js";
 import userRoutes from "./src/routes/userRoutes.js";
+import profileRoutes from "./src/routes/profileRoutes.js";
+import resourceRoutes from "./src/routes/resourceRoutes.js";
+import courseRoutes from "./src/routes/courseRoutes.js";
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
 import { protect } from "./src/middleware/authMiddleware.js";
 import { initDb } from "./src/config/initDb.js";
+import { UPLOAD_ROOT } from "./src/config/paths.js";
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -39,9 +44,16 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 app.use(logger);
+app.use(
+  "/uploads/avatars",
+  express.static(path.join(UPLOAD_ROOT, "avatars"), { maxAge: "7d" })
+);
 
 app.use("/api/auth", authRoutes);
+app.use("/api/profile", protect, profileRoutes);
 app.use("/api/events", eventRoutes);
+app.use("/api/resources", resourceRoutes);
+app.use("/api/courses", protect, courseRoutes);
 app.use("/api/users", userRoutes);
 
 app.get("/", (req, res) => {
