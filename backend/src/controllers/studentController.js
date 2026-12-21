@@ -1,67 +1,62 @@
-import {students,  generateId } from "../data/studentData.js";
+import { AppError } from "../utils/AppError.js";
+import { validateStudent } from "../utils/validators.js";
+import * as Student from "../models/studentModel.js";
 
-export function getStudents(req, res) {
-    const {course} = req.query;
-
-    if(course){
-        const filtered = students.filter(
-            (s) => s.course.toLowerCase() === course.toLowerCase());
-        return res.json(filtered);
-    }
-    res.json(students);
+function parseId(value) {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id < 1) {
+    throw new AppError("Invalid student id", 400);
+  }
+  return id;
 }
 
-export function getStudentsById(req, res) {
-    const id = Number(req.params.id);
-    const student = students.find((s) => s.id === id);
-
-    if(!student){
-        return res.status(404).json({message: "Student not found"});
-    }
-    res.json(student);
+export async function getStudents(req, res) {
+  const { course, search } = req.query;
+  const students = await Student.findAll({ course, search });
+  res.json(students);
 }
 
-export function createStudent(req, res) {
-    const {name,course} = req.body;
-
-    if(!name || !course){
-        return res.status(400).json({message: "Bad req."});
-    }
-
-    const newStudent = {id: generateId(),name,course};
-    students.push(newStudent);
-
-    res.status(201).json({message: "Added Student"});
-
+export async function getStudentsById(req, res) {
+  const student = await Student.findById(parseId(req.params.id));
+  if (!student) {
+    throw new AppError("Student not found", 404);
+  }
+  res.json(student);
 }
 
-export function updateStudent(req, res) {
-    const id = Number(req.params.id);
-    const {name, course} = req.body;
-
-    const student = students.find((s) => s.id === id);
-
-    if(!student){
-        return res.status(404).json({message: "Not found"});
-    }
-
-    if(!name || !course) {
-        return res.status(400).json({message: "Invalid Entries"});
-    }
-
-    student.name = name;
-    student.course = course;
-
-    res.json(student);
+export async function createStudent(req, res) {
+  const error = validateStudent(req.body);
+  if (error) {
+    throw new AppError(error, 400);
+  }
+  const student = await Student.create(
+    req.body.name.trim(),
+    req.body.course.trim()
+  );
+  res.status(201).json(student);
 }
 
-export function deleteStudents(req, res) {
-    const id = Number(req.params.id);
-    const index = students.findIndex((s) => s.id === id);
+export async function updateStudent(req, res) {
+  const id = parseId(req.params.id);
+  const error = validateStudent(req.body);
+  if (error) {
+    throw new AppError(error, 400);
+  }
+  const student = await Student.update(
+    id,
+    req.body.name.trim(),
+    req.body.course.trim()
+  );
+  if (!student) {
+    throw new AppError("Student not found", 404);
+  }
+  res.json(student);
+}
 
-    if(index === -1){
-        return res.status(404).json({message: "Student Not found"});
-    }
-    const removed = students.splice(index, 1)[0];
-    res.json({message: "Student deleted", student: removed});
+export async function deleteStudents(req, res) {
+  const student = await Student.remove(parseId(req.params.id));
+  if (!student) {
+    throw new AppError("Student not found", 404);
+  }
+  res.json({ message: "Student deleted", student });
 }
