@@ -25,6 +25,7 @@ import Alert from "../components/ui/Alert";
 import { useAuth } from "../hooks/useAuth";
 import { useCampus } from "../hooks/useCampus";
 import { fetchEvents } from "../api/events";
+import { fetchResources } from "../api/resources";
 import {
   INTEREST_OPTIONS,
   SAMPLE_EVENTS,
@@ -154,6 +155,7 @@ export default function Dashboard() {
   } = useCampus();
 
   const [events, setEvents] = useState(SAMPLE_EVENTS);
+  const [resourceCount, setResourceCount] = useState(resources.length);
   const [homeSearch, setHomeSearch] = useState("");
   const [discussionFilter, setDiscussionFilter] = useState("All");
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -175,6 +177,17 @@ export default function Dashboard() {
       })
       .catch(() => {
         // Keep sample events if backend is unreachable
+      });
+
+    fetchResources()
+      .then((data) => {
+        if (!active) return;
+        if (Array.isArray(data?.resources)) {
+          setResourceCount(data.resources.length);
+        }
+      })
+      .catch(() => {
+        // Keep local count if backend is unreachable
       });
 
     return () => {
@@ -288,7 +301,7 @@ export default function Dashboard() {
     },
     {
       label: "Resources",
-      value: resources.length,
+      value: resourceCount,
       subtitle: "Verified notes & links",
       to: "/resources",
       Icon: BookOpen,
@@ -349,7 +362,13 @@ export default function Dashboard() {
             to="/profile"
             className="flex items-center gap-2.5 hover:opacity-90"
           >
-            <Avatar name={user?.name} colorIndex={0} size="sm" online />
+            <Avatar
+              name={user?.name}
+              src={user?.avatar_path}
+              colorIndex={0}
+              size="sm"
+              online
+            />
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-[#181743]">
                 {user?.name || "Student"}
