@@ -39,6 +39,7 @@ function toPublicUser(user) {
     bio: user.bio || "",
     interests: user.interests || [],
     skills: user.skills || [],
+    avatar_path: user.avatar_path || null,
     created_at: user.created_at,
   };
 }
