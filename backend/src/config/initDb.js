@@ -7,6 +7,10 @@ import {
   seedDefaultResources,
 } from "../models/resourceModel.js";
 import { createCourseTables, seedCourses } from "../models/courseModel.js";
+import {
+  createGroupTables,
+  seedDefaultGroups,
+} from "../models/groupModel.js";
 
 export async function initDb() {
   await ensureDatabase();
@@ -23,4 +27,6 @@ export async function initDb() {
   await seedDefaultEvents();
   await createResourcesTable();
   await seedDefaultResources();
+  await createGroupTables();
+  await seedDefaultGroups();
 }
