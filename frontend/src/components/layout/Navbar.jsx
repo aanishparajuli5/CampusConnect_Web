@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Container from "./Container";
 import Button from "../ui/Button";
 import Logo from "../ui/Logo";
+import Avatar from "../ui/Avatar";
 import { useAuth } from "../../hooks/useAuth";
 
 const guestLinks = [
@@ -13,10 +14,10 @@ const guestLinks = [
 
 const appLinks = [
   { label: "Dashboard", to: "/dashboard" },
+  { label: "Courses", to: "/courses" },
+  { label: "Students", to: "/students" },
   { label: "Events", to: "/events" },
-  { label: "Discover", to: "/discover" },
   { label: "Resources", to: "/resources" },
-  { label: "Messages", to: "/messages" },
 ];
 
 export default function Navbar() {
@@ -88,9 +89,10 @@ export default function Navbar() {
             <>
               <Link
                 to="/profile"
-                className="text-sm font-medium text-slate-600 hover:text-brand-600"
+                className="flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-brand-600"
               >
-                Hi, {user.name} ({user.role})
+                <Avatar name={user.name} src={user.avatar_path} size="sm" />
+                <span>{user.name}</span>
               </Link>
               <Button variant="outline" onClick={handleLogout}>
                 Log out
