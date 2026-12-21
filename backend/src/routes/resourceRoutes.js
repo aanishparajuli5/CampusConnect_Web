@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   addResource,
   downloadResourceFile,
+  editResource,
   getResources,
   removeResource,
 } from "../controllers/resourceController.js";
@@ -15,6 +16,7 @@ router.use(protect);
 
 router.get("/", getResources);
 router.post("/", uploadPdf, checkFileSignature, addResource);
+router.put("/:id", uploadPdf, checkFileSignature, editResource);
 router.get("/:id/file", downloadResourceFile);
 router.delete("/:id", removeResource);
 

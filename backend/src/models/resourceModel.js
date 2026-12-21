@@ -139,6 +139,26 @@ export async function createResource({
   return result.rows[0];
 }
 
+export async function updateResourceById(
+  id,
+  { title, description, category, type, filePath, link }
+) {
+  await pool.query(
+    `UPDATE resources
+     SET title = $1,
+         description = $2,
+         category = $3,
+         type = $4,
+         file_path = $5,
+         link = $6
+     WHERE id = $7`,
+    [title, description, category, type, filePath, link, id]
+  );
+
+  const result = await pool.query(`${RESOURCE_SELECT} WHERE r.id = $1`, [id]);
+  return result.rows[0];
+}
+
 export async function deleteResourceById(id) {
   const result = await pool.query(
     "DELETE FROM resources WHERE id = $1 RETURNING *",

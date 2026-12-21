@@ -6,6 +6,7 @@ import {
   deleteResourceById,
   findAllResources,
   findResourceById,
+  updateResourceById,
 } from "../models/resourceModel.js";
 
 function parseId(value) {
@@ -86,6 +87,65 @@ export async function downloadResourceFile(req, res, next) {
       }
     }
   );
+}
+
+export async function editResource(req, res) {
+  const id = parseId(req.params.id);
+  const existing = await findResourceById(id);
+  const newFilePath = req.file ? `documents/${req.file.filename}` : null;
+
+  if (!existing) {
+    await removeUpload(newFilePath);
+    throw new AppError("Resource not found", 404);
+  }
+
+  const isOwner = existing.created_by === req.user.id;
+  if (req.user.role !== "admin" && !isOwner) {
+    await removeUpload(newFilePath);
+    throw new AppError(
+      "Forbidden: only an admin or the uploader can update this resource",
+      403
+    );
+  }
+
+  const error = validateResource(req.body);
+  if (error) {
+    await removeUpload(newFilePath);
+    throw new AppError(error, 400);
+  }
+
+  const trimmedLink =
+    typeof req.body.link === "string"
+      ? req.body.link.trim()
+      : existing.link || "";
+
+  const finalFilePath = newFilePath ?? existing.file_path;
+  if (!finalFilePath && !trimmedLink) {
+    throw new AppError("Please upload a PDF file or paste a resource link", 400);
+  }
+
+  try {
+    const updated = await updateResourceById(id, {
+      title: req.body.title.trim(),
+      description: req.body.description.trim(),
+      category: req.body.category || existing.category,
+      type: finalFilePath ? "PDF" : "Link",
+      filePath: finalFilePath,
+      link: trimmedLink,
+    });
+
+    if (newFilePath && existing.file_path && existing.file_path !== newFilePath) {
+      await removeUpload(existing.file_path);
+    }
+
+    res.json({
+      message: "Resource updated successfully",
+      resource: updated,
+    });
+  } catch (err) {
+    await removeUpload(newFilePath);
+    throw err;
+  }
 }
 
 export async function removeResource(req, res) {
