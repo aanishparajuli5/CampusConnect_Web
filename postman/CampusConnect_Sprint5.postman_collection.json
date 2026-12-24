@@ -322,7 +322,7 @@
             "url": "{{baseUrl}}/api/courses",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Web Application Security\",\n  \"code\": \"CSIT-405\",\n  \"description\": \"Authentication, RBAC, and file upload hardening.\"\n}"
+              "raw": "{\n  \"code\": \"CSIT-405\",\n  \"title\": \"Web Application Security\",\n  \"credits\": 3\n}"
             }
           }
         },
@@ -334,7 +334,7 @@
             "url": "{{baseUrl}}/api/courses/{{courseId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Web Application Security (Updated)\",\n  \"code\": \"CSIT-405\",\n  \"description\": \"Updated syllabus notes.\"\n}"
+              "raw": "{\n  \"code\": \"CSIT-405\",\n  \"title\": \"Web Application Security (Updated)\",\n  \"credits\": 4\n}"
             }
           }
         },
@@ -352,20 +352,6 @@
           }
         },
         {
-          "name": "Download Course Material PDF",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/courses/{{courseId}}/material"
-          }
-        },
-        {
-          "name": "Delete Course Material PDF (Admin Only)",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/courses/{{courseId}}/material"
-          }
-        },
-        {
           "name": "Enroll in Course (Student Only)",
           "request": {
             "method": "POST",
@@ -373,10 +359,24 @@
           }
         },
         {
+          "name": "Download Course Material PDF (Enrolled / Admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/courses/{{courseId}}/material"
+          }
+        },
+        {
           "name": "Unenroll from Course (Student Only)",
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/api/courses/{{courseId}}/enroll"
+          }
+        },
+        {
+          "name": "Delete Course Material PDF (Admin Only)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/courses/{{courseId}}/material"
           }
         },
         {
@@ -420,7 +420,7 @@
             "url": "{{baseUrl}}/api/events",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Sprint 5 Demo Showcase\",\n  \"description\": \"Student project demos and peer code reviews.\",\n  \"eventDate\": \"2026-05-15\",\n  \"location\": \"Innovation Hall\"\n}"
+              "raw": "{\n  \"title\": \"Sprint 5 Demo Showcase\",\n  \"description\": \"Student project demos and peer code reviews.\",\n  \"category\": \"Academic\",\n  \"eventDate\": \"2026-05-15T10:00:00.000Z\",\n  \"location\": \"Innovation Hall\",\n  \"capacity\": 100\n}"
             }
           }
         },
@@ -432,7 +432,7 @@
             "url": "{{baseUrl}}/api/events/{{eventId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Sprint 5 Final Showcase\",\n  \"description\": \"Updated venue and schedule.\",\n  \"eventDate\": \"2026-05-16\",\n  \"location\": \"Main Auditorium\"\n}"
+              "raw": "{\n  \"title\": \"Sprint 5 Final Showcase\",\n  \"description\": \"Updated venue and schedule for demo day.\",\n  \"category\": \"Workshop\",\n  \"eventDate\": \"2026-05-16T10:00:00.000Z\",\n  \"location\": \"Main Auditorium\",\n  \"capacity\": 120\n}"
             }
           }
         },
@@ -466,7 +466,7 @@
                 { "key": "title", "value": "DBMS Normalization Cheat Sheet", "type": "text" },
                 { "key": "category", "value": "Notes", "type": "text" },
                 { "key": "description", "value": "1NF to BCNF worked examples.", "type": "text" },
-                { "key": "resourceLink", "value": "https://campusconnect.edu/notes/dbms", "type": "text" },
+                { "key": "link", "value": "https://campusconnect.edu/notes/dbms", "type": "text" },
                 { "key": "file", "type": "file", "src": "" }
               ]
             }
@@ -535,7 +535,7 @@
             "url": "{{baseUrl}}/api/groups",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Backend Engineering Circle\",\n  \"category\": \"Tech\",\n  \"description\": \"API design, SQL indexing, and testing peer group.\",\n  \"purpose\": \"Build reliable full-stack student applications.\"\n}"
+              "raw": "{\n  \"name\": \"Backend Engineering Circle\",\n  \"category\": \"Technology\",\n  \"description\": \"API design, SQL indexing, and testing peer group.\",\n  \"purpose\": \"Build reliable full-stack student applications.\"\n}"
             }
           }
         },
@@ -547,7 +547,7 @@
             "url": "{{baseUrl}}/api/groups/{{groupId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Backend & Cloud Circle\",\n  \"category\": \"Tech\",\n  \"description\": \"Updated collaboration topics.\",\n  \"purpose\": \"Weekly code reviews and architecture Q&A.\"\n}"
+              "raw": "{\n  \"name\": \"Backend & Cloud Circle\",\n  \"category\": \"Coding\",\n  \"description\": \"Updated collaboration topics and weekly reviews.\",\n  \"purpose\": \"Weekly code reviews and architecture Q&A.\"\n}"
             }
           }
         },
@@ -573,7 +573,7 @@
             "url": "{{baseUrl}}/api/groups/{{groupId}}/discussions",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Best indexing strategy for Postgres search?\",\n  \"topic\": \"Question\",\n  \"body\": \"Should we use GIN or standard B-Tree for course filters?\"\n}"
+              "raw": "{\n  \"title\": \"Best indexing strategy for Postgres search?\",\n  \"tag\": \"Question\",\n  \"body\": \"Should we use GIN or standard B-Tree for course filters?\"\n}"
             }
           }
         },
@@ -585,7 +585,7 @@
             "url": "{{baseUrl}}/api/groups/{{groupId}}/discussions/{{discussionId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Indexing strategies for Postgres search\",\n  \"topic\": \"Discussion\",\n  \"body\": \"Updated question with EXPLAIN ANALYZE results.\"\n}"
+              "raw": "{\n  \"title\": \"Indexing strategies for Postgres search\",\n  \"tag\": \"Discussion\",\n  \"body\": \"Updated question with EXPLAIN ANALYZE results.\"\n}"
             }
           }
         },
