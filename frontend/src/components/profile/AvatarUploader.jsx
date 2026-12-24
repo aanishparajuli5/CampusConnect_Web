@@ -11,6 +11,7 @@ const MAX_SIZE = 2 * 1024 * 1024;
 
 export default function AvatarUploader() {
   const { user, updateUser } = useAuth();
+  const isAdmin = user?.role === "admin";
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [inputKey, setInputKey] = useState(0);
@@ -121,7 +122,10 @@ export default function AvatarUploader() {
             className="w-full text-xs text-[#5D5C7E] file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#5948DC] file:px-3.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#4A39C9]"
           />
           <p className="text-[11px] text-[#5D5C7E]">
-            JPG, PNG or WebP up to 2 MB. Verified on the server.
+            JPG, PNG or WebP up to 2 MB.{" "}
+            {isAdmin
+              ? "Optional for admin accounts."
+              : "Required for student accounts (you can replace it anytime)."}
           </p>
         </div>
       </div>
@@ -132,7 +136,7 @@ export default function AvatarUploader() {
           <span>{busy ? "Uploading..." : "Upload Picture"}</span>
         </Button>
 
-        {user?.avatar_path && (
+        {isAdmin && user?.avatar_path && (
           <Button
             size="sm"
             variant="outline"
