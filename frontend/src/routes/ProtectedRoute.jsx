@@ -6,7 +6,7 @@ export default function ProtectedRoute() {
   const location = useLocation();
 
   if (loading) {
-    return <p className="p-10 text-center text-slate-600">Loading...</p>;
+    return <p className="p-10 text-center text-[#5D5C7E]">Loading...</p>;
   }
 
   if (!user) {

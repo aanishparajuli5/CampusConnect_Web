@@ -11,7 +11,7 @@ export default function Chip({
       : "bg-[#F0EFFD] text-[#4A39C9] border-[#E2DFFB] hover:bg-[#E2DFFB]",
     success: "bg-[#ECFDF3] text-[#15803D] border-emerald-200",
     warning: "bg-[#FFFBEB] text-[#B45309] border-amber-200",
-    neutral: "bg-slate-100 text-[#5D5C7E] border-[#E5E3F3]",
+    neutral: "bg-[#F4F3FC] text-[#5D5C7E] border-[#E5E3F3]",
   };
 
   const base = `inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors duration-150 ${variants[variant]} ${className}`;

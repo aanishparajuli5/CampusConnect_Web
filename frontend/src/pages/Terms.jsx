@@ -28,17 +28,17 @@ const sections = [
 
 export default function Terms() {
   return (
-    <section className="bg-slate-50 py-12 sm:py-16">
-      <Container className="max-w-3xl">
+    <section className="min-h-[calc(100vh-4rem)] bg-[#F4F3FC] py-12 sm:py-16">
+      <Container className="max-w-4xl">
         <Card className="space-y-6 p-6 sm:p-8">
-          <div className="border-b border-slate-200 pb-4">
-            <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
+          <div className="border-b border-[#E5E3F3] pb-4">
+            <p className="text-[11px] font-semibold tracking-[0.16em] text-[#5948DC] uppercase">
               Legal &amp; Guidelines
             </p>
-            <h1 className="mt-1 text-3xl font-bold text-navy-900">
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#181743]">
               Terms and Conditions
             </h1>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-[#5D5C7E]">
               Please review the guidelines for using the CampusConnect student
               networking and knowledge-sharing platform.
             </p>
@@ -47,17 +47,17 @@ export default function Terms() {
           <div className="space-y-5">
             {sections.map((section) => (
               <div key={section.title}>
-                <h2 className="text-base font-semibold text-navy-900">
+                <h2 className="text-base font-semibold text-[#181743]">
                   {section.title}
                 </h2>
-                <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                <p className="mt-1 text-sm leading-relaxed text-[#5D5C7E]">
                   {section.body}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="flex flex-wrap gap-3 border-t border-slate-200 pt-5">
+          <div className="flex flex-wrap gap-3 border-t border-[#E5E3F3] pt-5">
             <Button as={Link} to="/register">
               Create Account
             </Button>

@@ -7,11 +7,11 @@ export default function AuthCard({ title, subtitle, children, footer }) {
         <div className="mb-4">
           <Logo />
         </div>
-        <h1 className="text-2xl font-bold text-navy-900">{title}</h1>
-        <p className="mt-1 text-slate-600">{subtitle}</p>
+        <h1 className="text-2xl font-bold text-[#181743]">{title}</h1>
+        <p className="mt-1 text-sm text-[#5D5C7E]">{subtitle}</p>
         <div className="mt-6">{children}</div>
         {footer && (
-          <p className="mt-6 text-center text-sm text-slate-600">{footer}</p>
+          <p className="mt-6 text-center text-sm text-[#5D5C7E]">{footer}</p>
         )}
       </div>
     </div>

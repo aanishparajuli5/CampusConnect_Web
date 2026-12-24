@@ -8,14 +8,14 @@ export default function Unauthorized() {
   const { user } = useAuth();
 
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-slate-50 py-16">
+    <section className="min-h-[calc(100vh-4rem)] bg-[#F4F3FC] py-16">
       <Container className="max-w-lg">
         <Card className="space-y-4 text-center">
-          <p className="text-5xl font-extrabold text-red-600">403</p>
-          <h1 className="text-2xl font-bold text-navy-900">Access Denied</h1>
-          <p className="text-sm text-slate-600">
+          <p className="font-display text-5xl font-bold text-[#D9435A]">403</p>
+          <h1 className="text-2xl font-bold text-[#181743]">Access Denied</h1>
+          <p className="text-sm text-[#5D5C7E]">
             Your current role (
-            <span className="font-semibold text-navy-900">
+            <span className="font-semibold text-[#181743]">
               {user?.role || "guest"}
             </span>
             ) does not have permission to open this page.

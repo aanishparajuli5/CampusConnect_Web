@@ -12,7 +12,6 @@ import {
   MapPin,
   Check,
   Plus,
-  Sparkles,
   UserPlus,
   Search,
 } from "lucide-react";
@@ -445,7 +444,7 @@ export default function Dashboard() {
                 {isAdmin ? (
                   <Shield className="h-3 w-3" strokeWidth={2} />
                 ) : (
-                  <Sparkles className="h-3 w-3" strokeWidth={2} />
+                  <Users className="h-3 w-3" strokeWidth={2} />
                 )}
                 <span>{roleLabel} Account</span>
               </span>
