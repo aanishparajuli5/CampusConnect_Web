@@ -12,7 +12,6 @@ import {
   MapPin,
   Check,
   Plus,
-  Sparkles,
   UserPlus,
   Search,
 } from "lucide-react";
@@ -25,6 +24,14 @@ import Alert from "../components/ui/Alert";
 import { useAuth } from "../hooks/useAuth";
 import { useCampus } from "../hooks/useCampus";
 import { fetchEvents } from "../api/events";
+import { fetchResources } from "../api/resources";
+import {
+  createGroupApi,
+  fetchGroups,
+  fetchRecentDiscussions,
+  joinGroupApi,
+  leaveGroupApi,
+} from "../api/groups";
 import {
   INTEREST_OPTIONS,
   SAMPLE_EVENTS,
@@ -142,10 +149,7 @@ function CollaborationIllustration() {
 export default function Dashboard() {
   const { user } = useAuth();
   const {
-    groups,
-    joinedGroups,
-    toggleGroup,
-    createGroup,
+    groups: fallbackGroups,
     connections,
     toggleConnection,
     registeredEvents,
@@ -153,7 +157,16 @@ export default function Dashboard() {
     resources,
   } = useCampus();
 
+  const [groups, setGroups] = useState(
+    fallbackGroups.map((g) => ({
+      ...g,
+      member_count: g.memberCount ?? 0,
+      joined: g.id === 1,
+    }))
+  );
+  const [recentDiscussions, setRecentDiscussions] = useState([]);
   const [events, setEvents] = useState(SAMPLE_EVENTS);
+  const [resourceCount, setResourceCount] = useState(resources.length);
   const [homeSearch, setHomeSearch] = useState("");
   const [discussionFilter, setDiscussionFilter] = useState("All");
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -175,6 +188,39 @@ export default function Dashboard() {
       })
       .catch(() => {
         // Keep sample events if backend is unreachable
+      });
+
+    fetchResources()
+      .then((data) => {
+        if (!active) return;
+        if (Array.isArray(data?.resources)) {
+          setResourceCount(data.resources.length);
+        }
+      })
+      .catch(() => {
+        // Keep local count if backend is unreachable
+      });
+
+    fetchGroups()
+      .then((data) => {
+        if (!active) return;
+        if (Array.isArray(data?.groups)) {
+          setGroups(data.groups);
+        }
+      })
+      .catch(() => {
+        // Keep fallback groups if backend is unreachable
+      });
+
+    fetchRecentDiscussions()
+      .then((data) => {
+        if (!active) return;
+        if (Array.isArray(data?.discussions)) {
+          setRecentDiscussions(data.discussions);
+        }
+      })
+      .catch(() => {
+        // Keep empty/fallback if unreachable
       });
 
     return () => {
@@ -222,27 +268,17 @@ export default function Dashboard() {
       const aMatch = userInterests.includes(a.category) ? 1 : 0;
       const bMatch = userInterests.includes(b.category) ? 1 : 0;
       if (bMatch !== aMatch) return bMatch - aMatch;
-      return b.memberCount - a.memberCount;
+      return (b.member_count ?? 0) - (a.member_count ?? 0);
     })
     .slice(0, 3);
 
   const popularGroups = [...groups]
-    .sort((a, b) => {
-      const aTotal = a.memberCount + (joinedGroups.includes(a.id) ? 1 : 0);
-      const bTotal = b.memberCount + (joinedGroups.includes(b.id) ? 1 : 0);
-      return bTotal - aTotal;
-    })
+    .sort((a, b) => (b.member_count ?? 0) - (a.member_count ?? 0))
     .slice(0, 4);
 
-  const allDiscussions = groups.flatMap((g) =>
-    (g.discussions || []).map((d) => ({
-      ...d,
-      groupId: g.id,
-      groupName: g.name,
-    }))
-  );
+  const joinedCount = groups.filter((g) => g.joined).length;
 
-  const visibleDiscussions = allDiscussions
+  const visibleDiscussions = recentDiscussions
     .filter((item) => {
       const matchesTag =
         discussionFilter === "All" || item.tag === discussionFilter;
@@ -250,7 +286,7 @@ export default function Dashboard() {
         !query ||
         item.title.toLowerCase().includes(query) ||
         item.body.toLowerCase().includes(query) ||
-        item.groupName.toLowerCase().includes(query);
+        item.group_name.toLowerCase().includes(query);
       return matchesTag && matchesSearch;
     })
     .slice(0, 5);
@@ -274,8 +310,8 @@ export default function Dashboard() {
     },
     {
       label: "Group Activity",
-      value: allDiscussions.length,
-      subtitle: `${joinedGroups.length} group${joinedGroups.length === 1 ? "" : "s"} joined`,
+      value: recentDiscussions.length,
+      subtitle: `${joinedCount} group${joinedCount === 1 ? "" : "s"} joined`,
       to: "/groups",
       Icon: MessageSquare,
     },
@@ -288,14 +324,35 @@ export default function Dashboard() {
     },
     {
       label: "Resources",
-      value: resources.length,
+      value: resourceCount,
       subtitle: "Verified notes & links",
       to: "/resources",
       Icon: BookOpen,
     },
   ];
 
-  function handleCreateGroup(e) {
+  async function handleToggleGroup(group) {
+    try {
+      const data = group.joined
+        ? await leaveGroupApi(group.id)
+        : await joinGroupApi(group.id);
+      setGroups((prev) =>
+        prev.map((g) =>
+          g.id === group.id
+            ? {
+                ...g,
+                joined: data.group.joined,
+                member_count: data.group.member_count,
+              }
+            : g
+        )
+      );
+    } catch {
+      // Ignore if backend unavailable
+    }
+  }
+
+  async function handleCreateGroup(e) {
     e.preventDefault();
     setGroupError("");
     setGroupNotice("");
@@ -309,24 +366,31 @@ export default function Dashboard() {
       return;
     }
 
-    const created = createGroup({
-      name: groupName,
-      category: groupCategory,
-      description: groupDesc,
-      creatorName: user?.name,
-    });
-
-    setGroupName("");
-    setGroupCategory("Coding");
-    setGroupDesc("");
-    setGroupNotice(`Created "${created.name}" and added you as group lead.`);
+    try {
+      const data = await createGroupApi({
+        name: groupName.trim(),
+        category: groupCategory,
+        description: groupDesc.trim(),
+      });
+      if (data?.group) {
+        setGroups((prev) => [...prev, data.group]);
+      }
+      setGroupName("");
+      setGroupCategory("Coding");
+      setGroupDesc("");
+      setGroupNotice(
+        `Created "${data?.group?.name || groupName.trim()}" in PostgreSQL.`
+      );
+    } catch (err) {
+      setGroupError(err.message);
+    }
   }
 
   const inputClass =
     "min-h-10 w-full rounded-lg border border-[#DDD9F2] bg-white px-3 text-sm text-[#181743] outline-none placeholder:text-[#5D5C7E]/75 focus:border-[#5948DC] focus:ring-2 focus:ring-[#5948DC]/20";
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto w-full max-w-[1440px] space-y-6">
       {/* Top Search Bar & Profile Section */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-md">
@@ -349,7 +413,13 @@ export default function Dashboard() {
             to="/profile"
             className="flex items-center gap-2.5 hover:opacity-90"
           >
-            <Avatar name={user?.name} colorIndex={0} size="sm" online />
+            <Avatar
+              name={user?.name}
+              src={user?.avatar_path}
+              colorIndex={0}
+              size="sm"
+              online
+            />
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-[#181743]">
                 {user?.name || "Student"}
@@ -374,7 +444,7 @@ export default function Dashboard() {
                 {isAdmin ? (
                   <Shield className="h-3 w-3" strokeWidth={2} />
                 ) : (
-                  <Sparkles className="h-3 w-3" strokeWidth={2} />
+                  <Users className="h-3 w-3" strokeWidth={2} />
                 )}
                 <span>{roleLabel} Account</span>
               </span>
@@ -476,8 +546,8 @@ export default function Dashboard() {
 
         <div className="grid gap-4 md:grid-cols-3">
           {recommendedGroups.map((group) => {
-            const joined = joinedGroups.includes(group.id);
-            const totalMembers = group.memberCount + (joined ? 1 : 0);
+            const joined = Boolean(group.joined);
+            const totalMembers = group.member_count ?? 0;
             return (
               <Card
                 key={group.id}
@@ -504,17 +574,9 @@ export default function Dashboard() {
                 </div>
 
                 <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#E5E3F3] pt-3">
-                  <div className="flex -space-x-2">
-                    {(group.members || []).slice(0, 3).map((m) => (
-                      <Avatar
-                        key={m.name}
-                        name={m.name}
-                        colorIndex={m.colorIndex}
-                        size="sm"
-                        className="rounded-full ring-2 ring-white"
-                      />
-                    ))}
-                  </div>
+                  <span className="truncate text-[11px] text-[#5D5C7E]">
+                    By {group.creator_name || "CampusConnect"}
+                  </span>
                   <div className="flex items-center gap-1.5">
                     <Button
                       as={Link}
@@ -527,7 +589,7 @@ export default function Dashboard() {
                     <Button
                       size="sm"
                       variant={joined ? "outline" : "primary"}
-                      onClick={() => toggleGroup(group.id)}
+                      onClick={() => handleToggleGroup(group)}
                     >
                       {joined ? (
                         <>
@@ -592,7 +654,7 @@ export default function Dashboard() {
                   >
                     <Avatar
                       name={item.author}
-                      colorIndex={item.colorIndex}
+                      colorIndex={item.id}
                       size="md"
                     />
                     <div className="min-w-0 flex-1 space-y-1">
@@ -602,22 +664,22 @@ export default function Dashboard() {
                           <span className="font-normal text-[#5D5C7E]">
                             in{" "}
                             <Link
-                              to={`/groups/${item.groupId}`}
+                              to={`/groups/${item.group_id}`}
                               className="font-semibold text-[#5948DC] hover:underline"
                             >
-                              {item.groupName}
+                              {item.group_name}
                             </Link>
                           </span>
                         </p>
                         <div className="flex items-center gap-1.5">
                           <Chip>{item.tag}</Chip>
                           <span className="text-[11px] text-[#5D5C7E]">
-                            {item.time}
+                            {formatCreatedAt(item.created_at)}
                           </span>
                         </div>
                       </div>
                       <Link
-                        to={`/groups/${item.groupId}`}
+                        to={`/groups/${item.group_id}`}
                         className="block text-sm font-bold text-[#181743] hover:text-[#5948DC]"
                       >
                         {item.title}
@@ -764,8 +826,8 @@ export default function Dashboard() {
 
             <div className="divide-y divide-[#E5E3F3]">
               {popularGroups.map((group, idx) => {
-                const joined = joinedGroups.includes(group.id);
-                const count = group.memberCount + (joined ? 1 : 0);
+                const joined = Boolean(group.joined);
+                const count = group.member_count ?? 0;
                 return (
                   <div
                     key={group.id}
@@ -791,7 +853,7 @@ export default function Dashboard() {
                     <Button
                       size="sm"
                       variant={joined ? "outline" : "ghost"}
-                      onClick={() => toggleGroup(group.id)}
+                      onClick={() => handleToggleGroup(group)}
                     >
                       {joined ? "Joined" : "Join"}
                     </Button>

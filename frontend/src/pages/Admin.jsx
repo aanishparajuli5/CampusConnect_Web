@@ -83,17 +83,17 @@ export default function Admin() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto w-full max-w-[1440px] space-y-6">
         <Card>
-          <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-[#5948DC] uppercase">
             Admin RBAC Panel
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-navy-900">
+          <h1 className="mt-1 text-2xl font-bold text-[#181743]">
             User &amp; Role Management
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[#5D5C7E]">
             Only administrators can access this page, assign roles (
-            <span className="font-medium text-navy-900">student, admin</span>),
+            <span className="font-semibold text-[#181743]">student, admin</span>),
             or remove accounts.
           </p>
         </Card>
@@ -103,17 +103,17 @@ export default function Admin() {
 
         <Card className="overflow-hidden p-0">
           {loading ? (
-            <p className="p-8 text-center text-sm text-slate-600">
+            <p className="p-8 text-center text-sm text-[#5D5C7E]">
               Loading users...
             </p>
           ) : users.length === 0 ? (
-            <p className="p-8 text-center text-sm text-slate-600">
+            <p className="p-8 text-center text-sm text-[#5D5C7E]">
               No users found.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                <thead className="border-b border-[#E5E3F3] bg-[#F8F7FD] text-xs font-semibold tracking-wider text-[#5D5C7E] uppercase">
                   <tr>
                     <th className="px-5 py-3.5">ID</th>
                     <th className="px-5 py-3.5">Name</th>
@@ -123,23 +123,23 @@ export default function Admin() {
                     <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
+                <tbody className="divide-y divide-[#ECE9FA] bg-white">
                   {users.map((u) => {
                     const isSelf = u.id === currentUser?.id;
                     return (
-                      <tr key={u.id} className="hover:bg-slate-50/70">
-                        <td className="px-5 py-3.5 font-medium text-slate-600">
+                      <tr key={u.id} className="hover:bg-[#F8F7FD]/70">
+                        <td className="px-5 py-3.5 font-medium text-[#5D5C7E]">
                           #{u.id}
                         </td>
-                        <td className="px-5 py-3.5 font-semibold text-navy-900">
+                        <td className="px-5 py-3.5 font-semibold text-[#181743]">
                           {u.name}{" "}
                           {isSelf && (
-                            <span className="ml-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
+                            <span className="ml-1 rounded-full bg-[#ECE9FA] px-2 py-0.5 text-xs font-medium text-[#5948DC]">
                               You
                             </span>
                           )}
                         </td>
-                        <td className="px-5 py-3.5 text-slate-600">
+                        <td className="px-5 py-3.5 text-[#5D5C7E]">
                           {u.email}
                         </td>
                         <td className="px-5 py-3.5">
@@ -150,7 +150,7 @@ export default function Admin() {
                             onChange={(e) =>
                               handleRoleChange(u, e.target.value)
                             }
-                            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold capitalize text-navy-900 outline-none focus:border-brand-600 disabled:cursor-not-allowed disabled:bg-slate-100"
+                            className="rounded-lg border border-[#DDD9F2] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#181743] capitalize outline-none focus:border-[#5948DC] focus:ring-2 focus:ring-[#5948DC]/20 disabled:cursor-not-allowed disabled:bg-[#F4F3FC]"
                           >
                             {ROLES.map((r) => (
                               <option key={r} value={r}>
@@ -159,7 +159,7 @@ export default function Admin() {
                             ))}
                           </select>
                         </td>
-                        <td className="px-5 py-3.5 text-slate-600">
+                        <td className="px-5 py-3.5 text-[#5D5C7E]">
                           {formatDate(u.created_at)}
                         </td>
                         <td className="px-5 py-3.5 text-right">

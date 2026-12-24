@@ -8,6 +8,7 @@ import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
 import { useAuth } from "../hooks/useAuth";
 import { INTEREST_OPTIONS } from "../data/campusData";
+import AvatarUploader from "../components/profile/AvatarUploader";
 
 const YEARS = ["1", "2", "3", "4"];
 const MAX_BIO = 300;
@@ -107,7 +108,7 @@ export default function Profile() {
     "min-h-10 w-full rounded-lg border border-[#DDD9F2] bg-white px-3 text-sm text-[#181743] outline-none focus:border-[#5948DC] focus:ring-2 focus:ring-[#5948DC]/20";
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto w-full max-w-[1440px] space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-[#181743]">My Profile</h1>
@@ -137,9 +138,27 @@ export default function Profile() {
       {feedback && <Alert type="success">{feedback}</Alert>}
       {error && <Alert type="error">{error}</Alert>}
 
+      <Card className="space-y-4 p-6">
+        <div className="border-b border-[#E5E3F3] pb-3">
+          <h2 className="text-base font-bold text-[#181743]">
+            Profile Picture
+          </h2>
+          <p className="mt-0.5 text-xs text-[#5D5C7E]">
+            Upload a personal photo or keep your CampusConnect initials avatar.
+          </p>
+        </div>
+        <AvatarUploader />
+      </Card>
+
       <Card className="space-y-6 p-6">
         <div className="flex flex-wrap items-center gap-4 border-b border-[#E5E3F3] pb-5">
-          <Avatar name={user?.name} colorIndex={0} size="lg" online />
+          <Avatar
+            name={user?.name}
+            src={user?.avatar_path}
+            colorIndex={0}
+            size="lg"
+            online
+          />
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-bold text-[#181743]">{user?.name}</h2>

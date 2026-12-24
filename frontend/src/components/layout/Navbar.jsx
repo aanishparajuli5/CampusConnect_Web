@@ -3,20 +3,22 @@ import { Link, useNavigate } from "react-router-dom";
 import Container from "./Container";
 import Button from "../ui/Button";
 import Logo from "../ui/Logo";
+import Avatar from "../ui/Avatar";
 import { useAuth } from "../../hooks/useAuth";
 
 const guestLinks = [
   { label: "Features", href: "/#features" },
+  { label: "Campus Life", href: "/#campus-life" },
   { label: "How it works", href: "/#how" },
   { label: "Contact", href: "/#contact" },
 ];
 
 const appLinks = [
   { label: "Dashboard", to: "/dashboard" },
+  { label: "Courses", to: "/courses" },
+  { label: "Students", to: "/students" },
   { label: "Events", to: "/events" },
-  { label: "Discover", to: "/discover" },
   { label: "Resources", to: "/resources" },
-  { label: "Messages", to: "/messages" },
 ];
 
 export default function Navbar() {
@@ -48,7 +50,7 @@ export default function Navbar() {
                 <Link
                   key={link.to}
                   to={link.to}
-                  className="text-sm font-medium text-slate-600 hover:text-brand-600"
+                  className="text-sm font-medium text-[#5D5C7E] hover:text-[#5948DC]"
                 >
                   {link.label}
                 </Link>
@@ -56,7 +58,7 @@ export default function Navbar() {
               {user.role === "admin" && (
                 <Link
                   to="/admin"
-                  className="text-sm font-semibold text-brand-600 hover:text-brand-700"
+                  className="text-sm font-semibold text-[#5948DC] hover:text-[#4A39C9]"
                 >
                   Admin
                 </Link>
@@ -68,14 +70,14 @@ export default function Navbar() {
                 <a
                   key={link.href}
                   href={link.href}
-                  className="text-sm font-medium text-slate-600 hover:text-brand-600"
+                  className="text-sm font-medium text-[#5D5C7E] hover:text-[#5948DC]"
                 >
                   {link.label}
                 </a>
               ))}
               <Link
                 to="/terms"
-                className="text-sm font-medium text-slate-600 hover:text-brand-600"
+                className="text-sm font-medium text-[#5D5C7E] hover:text-[#5948DC]"
               >
                 Terms
               </Link>
@@ -88,9 +90,10 @@ export default function Navbar() {
             <>
               <Link
                 to="/profile"
-                className="text-sm font-medium text-slate-600 hover:text-brand-600"
+                className="flex items-center gap-2 text-sm font-medium text-[#5D5C7E] hover:text-[#5948DC]"
               >
-                Hi, {user.name} ({user.role})
+                <Avatar name={user.name} src={user.avatar_path} size="sm" />
+                <span>{user.name}</span>
               </Link>
               <Button variant="outline" onClick={handleLogout}>
                 Log out
@@ -110,7 +113,7 @@ export default function Navbar() {
 
         <button
           type="button"
-          className="min-h-10 rounded-lg px-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 md:hidden"
+          className="min-h-10 rounded-lg px-3.5 text-sm font-semibold text-[#181743] hover:bg-[#F4F3FC] md:hidden"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
         >
@@ -119,7 +122,7 @@ export default function Navbar() {
       </Container>
 
       {open && (
-        <div className="border-t border-slate-200 bg-white md:hidden">
+        <div className="border-t border-[#E5E3F3] bg-white md:hidden">
           <Container className="flex flex-col gap-1 py-3">
             {user ? (
               <>
@@ -128,7 +131,7 @@ export default function Navbar() {
                     key={link.to}
                     to={link.to}
                     onClick={closeMenu}
-                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#181743] hover:bg-[#F4F3FC]"
                   >
                     {link.label}
                   </Link>
@@ -136,7 +139,7 @@ export default function Navbar() {
                 <Link
                   to="/profile"
                   onClick={closeMenu}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#181743] hover:bg-[#F4F3FC]"
                 >
                   Profile
                 </Link>
@@ -144,7 +147,7 @@ export default function Navbar() {
                   <Link
                     to="/admin"
                     onClick={closeMenu}
-                    className="rounded-lg px-3 py-2.5 text-sm font-semibold text-brand-600 hover:bg-brand-50"
+                    className="rounded-lg px-3 py-2.5 text-sm font-semibold text-[#5948DC] hover:bg-[#F0EFFD]"
                   >
                     Admin Panel
                   </Link>
@@ -157,7 +160,7 @@ export default function Navbar() {
                     key={link.href}
                     href={link.href}
                     onClick={closeMenu}
-                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#181743] hover:bg-[#F4F3FC]"
                   >
                     {link.label}
                   </a>
@@ -165,7 +168,7 @@ export default function Navbar() {
                 <Link
                   to="/terms"
                   onClick={closeMenu}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#181743] hover:bg-[#F4F3FC]"
                 >
                   Terms &amp; Conditions
                 </Link>
@@ -175,7 +178,7 @@ export default function Navbar() {
             <div className="mt-2 flex flex-col gap-2">
               {user ? (
                 <>
-                  <p className="px-3 text-sm text-slate-600">
+                  <p className="px-3 text-sm text-[#5D5C7E]">
                     Signed in as {user.name} ({user.role})
                   </p>
                   <Button onClick={handleLogout}>Log out</Button>

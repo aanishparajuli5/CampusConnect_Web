@@ -43,6 +43,7 @@ export async function createUsersTable() {
       bio TEXT NOT NULL DEFAULT '',
       interests TEXT[] NOT NULL DEFAULT '{}',
       skills TEXT[] NOT NULL DEFAULT '{}',
+      avatar_path TEXT,
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     )
   `);
@@ -53,6 +54,7 @@ export async function createUsersTable() {
   await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS bio TEXT NOT NULL DEFAULT ''`);
   await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS interests TEXT[] NOT NULL DEFAULT '{}'`);
   await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS skills TEXT[] NOT NULL DEFAULT '{}'`);
+  await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_path TEXT`);
 
   await pool.query(`UPDATE users SET role = 'student' WHERE role NOT IN ('admin', 'student')`);
   await pool.query(`ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check`);
@@ -91,7 +93,7 @@ export async function seedDefaultUsers() {
 }
 
 const PUBLIC_COLUMNS =
-  "id, name, email, role, student_id, course, year, bio, interests, skills, created_at";
+  "id, name, email, role, student_id, course, year, bio, interests, skills, avatar_path, created_at";
 
 export async function findByEmail(email) {
   const result = await pool.query("SELECT * FROM users WHERE email = $1", [
@@ -119,12 +121,25 @@ export async function createUser({
   bio = "",
   interests = [],
   skills = [],
+  avatarPath = null,
 }) {
   const result = await pool.query(
-    `INSERT INTO users (name, email, password_hash, role, student_id, course, year, bio, interests, skills)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+    `INSERT INTO users (name, email, password_hash, role, student_id, course, year, bio, interests, skills, avatar_path)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
      RETURNING ${PUBLIC_COLUMNS}`,
-    [name, email, passwordHash, role, studentId, course, year, bio, interests, skills]
+    [
+      name,
+      email,
+      passwordHash,
+      role,
+      studentId,
+      course,
+      year,
+      bio,
+      interests,
+      skills,
+      avatarPath,
+    ]
   );
   return result.rows[0];
 }
@@ -172,6 +187,17 @@ export async function deleteUserById(id) {
      WHERE id = $1
      RETURNING ${PUBLIC_COLUMNS}`,
     [id]
+  );
+  return result.rows[0];
+}
+
+export async function setAvatar(id, avatarPath) {
+  const result = await pool.query(
+    `UPDATE users
+     SET avatar_path = $1
+     WHERE id = $2
+     RETURNING ${PUBLIC_COLUMNS}`,
+    [avatarPath, id]
   );
   return result.rows[0];
 }

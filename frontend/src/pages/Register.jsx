@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Upload } from "lucide-react";
 import Logo from "../components/ui/Logo";
 import Alert from "../components/ui/Alert";
 import Button from "../components/ui/Button";
@@ -11,6 +11,8 @@ import { INTEREST_OPTIONS } from "../data/campusData";
 
 const YEARS = ["1", "2", "3", "4"];
 const MAX_BIO = 300;
+const ALLOWED_AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 
 export default function Register() {
   const { register } = useAuth();
@@ -27,12 +29,20 @@ export default function Register() {
     skills: "",
   });
   const [interests, setInterests] = useState([]);
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    };
+  }, [avatarPreview]);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -45,6 +55,41 @@ export default function Register() {
     }
   }
 
+  function handleAvatarChange(e) {
+    const chosen = e.target.files?.[0];
+    setServerError("");
+
+    if (!chosen) {
+      setAvatarFile(null);
+      setAvatarPreview("");
+      return;
+    }
+
+    if (!ALLOWED_AVATAR_TYPES.includes(chosen.type)) {
+      setAvatarFile(null);
+      setAvatarPreview("");
+      setErrors((prev) => ({
+        ...prev,
+        avatar: "Profile picture must be a JPG, PNG, or WebP image",
+      }));
+      return;
+    }
+
+    if (chosen.size > MAX_AVATAR_BYTES) {
+      setAvatarFile(null);
+      setAvatarPreview("");
+      setErrors((prev) => ({
+        ...prev,
+        avatar: "Profile picture must be smaller than 2 MB",
+      }));
+      return;
+    }
+
+    setAvatarFile(chosen);
+    setAvatarPreview(URL.createObjectURL(chosen));
+    setErrors((prev) => ({ ...prev, avatar: "" }));
+  }
+
   function toggleInterest(tag) {
     setInterests((prev) =>
       prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]
@@ -55,25 +100,30 @@ export default function Register() {
     e.preventDefault();
     setServerError("");
     const nextErrors = validateRegister(form);
+    if (!avatarFile) {
+      nextErrors.avatar = "Profile picture is required";
+    }
     if (!acceptedTerms) {
       nextErrors.terms = "You must agree to the Terms and Conditions";
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
+    const payload = new FormData();
+    payload.append("name", form.name.trim());
+    payload.append("studentId", form.studentId.trim());
+    payload.append("email", form.email.trim());
+    payload.append("password", form.password);
+    payload.append("course", form.course.trim());
+    payload.append("year", form.year);
+    payload.append("bio", form.bio.trim());
+    payload.append("interests", interests.join(","));
+    payload.append("skills", form.skills);
+    payload.append("avatar", avatarFile);
+
     setSubmitting(true);
     try {
-      await register({
-        name: form.name.trim(),
-        studentId: form.studentId.trim(),
-        email: form.email.trim(),
-        password: form.password,
-        course: form.course.trim(),
-        year: form.year,
-        bio: form.bio.trim(),
-        interests,
-        skills: form.skills,
-      });
+      await register(payload);
       navigate("/login", { state: { registered: true } });
     } catch (error) {
       setServerError(error.message);
@@ -87,22 +137,63 @@ export default function Register() {
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] items-start justify-center bg-[#F4F3FC] px-4 py-8 sm:items-center sm:py-10">
-      <div className="w-full max-w-lg rounded-xl border border-[#E5E3F3] bg-white p-6 shadow-[0_1px_3px_rgba(33,31,96,0.05)] sm:p-7">
+      <div className="w-full max-w-xl rounded-xl border border-[#E5E3F3] bg-white p-6 shadow-[0_1px_3px_rgba(33,31,96,0.05)] sm:p-8">
         <div className="mb-3">
           <Logo />
         </div>
         <h1 className="text-2xl font-bold text-[#181743]">Create Account</h1>
         <p className="mt-1 text-xs text-[#5D5C7E]">
-          Choose your interests so we can help you discover people you may
-          connect with.
+          Upload your profile photo and pick your interests so peers can
+          discover and connect with you.
         </p>
 
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="mt-5 flex flex-col gap-3"
+          className="mt-5 flex flex-col gap-3.5"
         >
           <Alert>{serverError}</Alert>
+
+          <div
+            className={`flex flex-col gap-3 rounded-xl border p-3.5 sm:flex-row sm:items-center ${
+              errors.avatar
+                ? "border-red-400 bg-red-50/40"
+                : "border-[#E5E3F3] bg-[#F4F3FC]/60"
+            }`}
+          >
+            {avatarPreview ? (
+              <img
+                src={avatarPreview}
+                alt="Selected profile preview"
+                className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-[#5948DC]"
+              />
+            ) : (
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-dashed border-[#5948DC]/50 bg-white text-[#5948DC]">
+                <Upload className="h-5 w-5" strokeWidth={1.8} />
+              </span>
+            )}
+            <div className="min-w-0 flex-1 space-y-1">
+              <label
+                htmlFor="register-avatar"
+                className="block text-xs font-semibold text-[#181743]"
+              >
+                Profile Picture <span className="text-red-600">*</span>
+              </label>
+              <input
+                id="register-avatar"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleAvatarChange}
+                className="w-full text-xs text-[#5D5C7E] file:mr-3 file:min-h-8 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#5948DC] file:px-3 file:text-xs file:font-semibold file:text-white hover:file:bg-[#4A39C9]"
+              />
+              <p className="text-[11px] text-[#5D5C7E]">
+                Required for student accounts (JPG, PNG, or WebP up to 2 MB).
+              </p>
+              {errors.avatar && (
+                <p className="text-xs text-red-600">{errors.avatar}</p>
+              )}
+            </div>
+          </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>

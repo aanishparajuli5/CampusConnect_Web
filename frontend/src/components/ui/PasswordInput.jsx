@@ -5,12 +5,12 @@ export default function PasswordInput(props) {
   return (
     <div className="flex flex-col gap-2">
       <Input {...props} type={visible ? "text" : "password"} />
-      <label className="flex items-center gap-2 text-sm text-slate-600">
+      <label className="flex items-center gap-2 text-sm text-[#5D5C7E]">
         <input
           type="checkbox"
           checked={visible}
           onChange={() => setVisible(!visible)}
-          className="h-4 w-4 accent-brand-600"
+          className="h-4 w-4 accent-[#5948DC]"
         />
         Show password
       </label>

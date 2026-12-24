@@ -32,7 +32,7 @@ export default function Messages() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="mx-auto w-full max-w-[1440px] space-y-5">
       <div>
         <h1 className="text-2xl font-bold text-[#181743]">Messages</h1>
         <p className="mt-1 text-xs text-[#5D5C7E]">

@@ -34,6 +34,10 @@ export default function AuthProvider({ children }) {
     return data;
   }
 
+  function updateUser(nextUser) {
+    setUser(nextUser);
+  }
+
   async function logout() {
     await logoutUser();
     setUser(null);
@@ -41,7 +45,15 @@ export default function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, updateProfile, logout }}
+      value={{
+        user,
+        loading,
+        login,
+        register,
+        updateProfile,
+        updateUser,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>
