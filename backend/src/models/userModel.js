@@ -121,12 +121,25 @@ export async function createUser({
   bio = "",
   interests = [],
   skills = [],
+  avatarPath = null,
 }) {
   const result = await pool.query(
-    `INSERT INTO users (name, email, password_hash, role, student_id, course, year, bio, interests, skills)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+    `INSERT INTO users (name, email, password_hash, role, student_id, course, year, bio, interests, skills, avatar_path)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
      RETURNING ${PUBLIC_COLUMNS}`,
-    [name, email, passwordHash, role, studentId, course, year, bio, interests, skills]
+    [
+      name,
+      email,
+      passwordHash,
+      role,
+      studentId,
+      course,
+      year,
+      bio,
+      interests,
+      skills,
+      avatarPath,
+    ]
   );
   return result.rows[0];
 }

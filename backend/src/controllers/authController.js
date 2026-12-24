@@ -13,13 +13,25 @@ import {
   cookieOptions,
   clearCookieOptions,
 } from "../utils/token.js";
+import { removeUpload } from "../utils/files.js";
 
 function normalizeStringArray(value) {
   if (Array.isArray(value)) {
     return value.map((item) => String(item).trim()).filter(Boolean);
   }
   if (typeof value === "string") {
-    return value
+    const trimmed = value.trim();
+    if (trimmed.startsWith("[")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          return parsed.map((item) => String(item).trim()).filter(Boolean);
+        }
+      } catch {
+        // Fall back to comma-separated parsing
+      }
+    }
+    return trimmed
       .split(",")
       .map((item) => item.trim())
       .filter(Boolean);
@@ -45,9 +57,11 @@ function toPublicUser(user) {
 }
 
 export async function register(req, res) {
+  const newAvatarPath = req.file ? `avatars/${req.file.filename}` : null;
   const error = validateRegister(req.body);
 
   if (error) {
+    await removeUpload(newAvatarPath);
     throw new AppError(error, 400);
   }
 
@@ -55,31 +69,43 @@ export async function register(req, res) {
   const email = req.body.email.trim().toLowerCase();
   const role = "student";
 
+  if (role !== "admin" && !newAvatarPath) {
+    throw new AppError("Profile picture is required for user registration", 400);
+  }
+
   const existing = await findByEmail(email);
 
   if (existing) {
+    await removeUpload(newAvatarPath);
     throw new AppError("Email already registered", 409);
   }
 
-  const passwordHash = await bcrypt.hash(req.body.password, 10);
+  try {
+    const passwordHash = await bcrypt.hash(req.body.password, 10);
 
-  const user = await createUser({
-    name,
-    email,
-    passwordHash,
-    role,
-    studentId: typeof req.body.studentId === "string" ? req.body.studentId.trim() : "",
-    course: typeof req.body.course === "string" ? req.body.course.trim() : "",
-    year: req.body.year ? String(req.body.year) : "1",
-    bio: typeof req.body.bio === "string" ? req.body.bio.trim() : "",
-    interests: normalizeStringArray(req.body.interests),
-    skills: normalizeStringArray(req.body.skills),
-  });
+    const user = await createUser({
+      name,
+      email,
+      passwordHash,
+      role,
+      studentId:
+        typeof req.body.studentId === "string" ? req.body.studentId.trim() : "",
+      course: typeof req.body.course === "string" ? req.body.course.trim() : "",
+      year: req.body.year ? String(req.body.year) : "1",
+      bio: typeof req.body.bio === "string" ? req.body.bio.trim() : "",
+      interests: normalizeStringArray(req.body.interests),
+      skills: normalizeStringArray(req.body.skills),
+      avatarPath: newAvatarPath,
+    });
 
-  res.status(201).json({
-    message: "Registered successfully",
-    user,
-  });
+    res.status(201).json({
+      message: "Registered successfully",
+      user,
+    });
+  } catch (err) {
+    await removeUpload(newAvatarPath);
+    throw err;
+  }
 }
 
 export async function login(req, res) {

@@ -7,10 +7,12 @@ import {
   updateProfile,
 } from "../controllers/authController.js";
 import { protect } from "../middleware/authMiddleware.js";
+import { uploadAvatar } from "../middleware/upload.js";
+import { checkFileSignature } from "../middleware/checkFileSignature.js";
 
 const router = express.Router();
 
-router.post("/register", register);
+router.post("/register", uploadAvatar, checkFileSignature, register);
 router.post("/login", login);
 router.get("/me", protect, me);
 router.put("/profile", protect, updateProfile);
