@@ -290,7 +290,7 @@ export default function Groups() {
   // Directory View
   if (!groupId) {
     return (
-      <div className="mx-auto max-w-6xl space-y-5">
+      <div className="mx-auto w-full max-w-[1440px] space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-[#181743]">
@@ -568,7 +568,7 @@ export default function Groups() {
 
   if (isLoadingDetail) {
     return (
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto w-full max-w-[1440px]">
         <Card className="py-12 text-center text-sm text-[#5D5C7E]">
           Loading group workspace...
         </Card>
@@ -578,7 +578,7 @@ export default function Groups() {
 
   if (!activeGroup) {
     return (
-      <div className="mx-auto max-w-6xl space-y-4">
+      <div className="mx-auto w-full max-w-[1440px] space-y-4">
         <Alert type="error">{formError || "Group not found."}</Alert>
         <Button size="sm" variant="outline" onClick={() => navigate("/groups")}>
           Back to Groups
@@ -781,7 +781,7 @@ export default function Groups() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="mx-auto w-full max-w-[1440px] space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"

@@ -85,7 +85,7 @@ export default function Discover() {
     "min-h-9 rounded-lg border border-[#DDD9F2] bg-white px-3 text-xs font-medium text-[#181743] outline-none focus:border-[#5948DC] focus:ring-2 focus:ring-[#5948DC]/20";
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="mx-auto w-full max-w-[1440px] space-y-5">
       <div>
         <h1 className="text-2xl font-bold text-[#181743]">Discover People</h1>
         <p className="mt-1 text-xs text-[#5D5C7E]">

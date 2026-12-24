@@ -13,7 +13,7 @@ export default function Notifications() {
   } = useCampus();
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="mx-auto w-full max-w-[1440px] space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-[#181743]">Notifications</h1>
