@@ -30,7 +30,27 @@ export default function AvatarUploader() {
     setPreview("");
   }
 
-  function handleChoose(e) {
+  async function performUpload(chosenFile) {
+    if (!chosenFile) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const form = new FormData();
+      form.append("avatar", chosenFile);
+      const data = await uploadAvatar(form);
+      updateUser(data.user);
+      clearFile();
+      setInputKey((k) => k + 1);
+      setNotice("Profile picture updated and saved.");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleChoose(e) {
     const chosen = e.target.files?.[0];
     setError("");
     setNotice("");
@@ -42,38 +62,21 @@ export default function AvatarUploader() {
 
     if (!ALLOWED_TYPES.includes(chosen.type)) {
       clearFile();
+      setInputKey((k) => k + 1);
       setError("Choose a JPG, PNG or WebP image.");
       return;
     }
 
     if (chosen.size > MAX_SIZE) {
       clearFile();
+      setInputKey((k) => k + 1);
       setError("The image must be smaller than 2 MB.");
       return;
     }
 
     setFile(chosen);
     setPreview(URL.createObjectURL(chosen));
-  }
-
-  async function handleUpload() {
-    if (!file) return;
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      const form = new FormData();
-      form.append("avatar", file);
-      const data = await uploadAvatar(form);
-      updateUser(data.user);
-      clearFile();
-      setInputKey((k) => k + 1);
-      setNotice("Profile picture updated.");
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
+    await performUpload(chosen);
   }
 
   async function handleRemove() {
@@ -83,6 +86,7 @@ export default function AvatarUploader() {
     try {
       const data = await removeAvatar();
       updateUser(data.user);
+      clearFile();
       setNotice("Profile picture removed.");
     } catch (err) {
       setError(err.message);
@@ -118,36 +122,48 @@ export default function AvatarUploader() {
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={handleChoose}
+            disabled={busy}
             aria-label="Choose a profile picture"
-            className="w-full text-xs text-[#5D5C7E] file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#5948DC] file:px-3.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#4A39C9]"
+            className="w-full text-xs text-[#5D5C7E] file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#5948DC] file:px-3.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#4A39C9] disabled:opacity-60"
           />
           <p className="text-[11px] text-[#5D5C7E]">
-            JPG, PNG or WebP up to 2 MB.{" "}
-            {isAdmin
-              ? "Optional for admin accounts."
-              : "Required for student accounts (you can replace it anytime)."}
+            {busy
+              ? "Uploading profile picture..."
+              : `Selecting an image saves automatically. JPG, PNG or WebP up to 2 MB. ${
+                  isAdmin
+                    ? "Optional for admin accounts."
+                    : "Required for student accounts (you can replace it anytime)."
+                }`}
           </p>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={handleUpload} disabled={!file || busy}>
-          <Upload className="h-3.5 w-3.5" strokeWidth={2} />
-          <span>{busy ? "Uploading..." : "Upload Picture"}</span>
-        </Button>
+      {(file || (isAdmin && user?.avatar_path)) && (
+        <div className="flex flex-wrap gap-2">
+          {file && (
+            <Button
+              size="sm"
+              onClick={() => performUpload(file)}
+              disabled={busy}
+            >
+              <Upload className="h-3.5 w-3.5" strokeWidth={2} />
+              <span>{busy ? "Uploading..." : "Retry Upload"}</span>
+            </Button>
+          )}
 
-        {isAdmin && user?.avatar_path && (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={handleRemove}
-            disabled={busy}
-          >
-            <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
-            <span>Remove Picture</span>
-          </Button>
-        )}
-      </div>
+          {isAdmin && user?.avatar_path && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleRemove}
+              disabled={busy}
+            >
+              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
+              <span>Remove Picture</span>
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

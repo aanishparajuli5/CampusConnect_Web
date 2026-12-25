@@ -9,6 +9,9 @@ export function uploadPath(relativePath) {
 export async function removeUpload(relativePath) {
   if (!relativePath) return;
   const fullPath = uploadPath(relativePath);
-  if (!fullPath.startsWith(UPLOAD_ROOT + path.sep)) return;
+  const rootWithSep = UPLOAD_ROOT.endsWith(path.sep)
+    ? UPLOAD_ROOT
+    : UPLOAD_ROOT + path.sep;
+  if (!fullPath.startsWith(rootWithSep)) return;
   await fs.unlink(fullPath).catch(() => {});
 }
