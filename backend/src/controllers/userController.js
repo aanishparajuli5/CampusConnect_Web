@@ -31,6 +31,13 @@ export async function changeUserRole(req, res) {
     );
   }
 
+  if (role === "admin") {
+    throw new AppError(
+      "Admin role can only be created by seeding directly to the database",
+      403
+    );
+  }
+
   if (id === req.user.id && role !== "admin") {
     throw new AppError("You cannot remove your own admin role", 400);
   }
