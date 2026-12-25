@@ -15,8 +15,8 @@ const guestLinks = [
 
 const appLinks = [
   { label: "Dashboard", to: "/dashboard" },
-  { label: "Courses", to: "/courses" },
-  { label: "Students", to: "/students" },
+  { label: "Discover", to: "/discover" },
+  { label: "Groups", to: "/groups" },
   { label: "Events", to: "/events" },
   { label: "Resources", to: "/resources" },
 ];

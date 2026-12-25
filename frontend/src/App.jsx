@@ -15,8 +15,6 @@ const Terms = lazy(() => import("./pages/Terms"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Events = lazy(() => import("./pages/Events"));
 const Discover = lazy(() => import("./pages/Discover"));
-const Courses = lazy(() => import("./pages/Courses"));
-const Students = lazy(() => import("./pages/Students"));
 const Resources = lazy(() => import("./pages/Resources"));
 const Messages = lazy(() => import("./pages/Messages"));
 const Groups = lazy(() => import("./pages/Groups"));
@@ -63,8 +61,6 @@ export default function App() {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="events" element={<Events />} />
             <Route path="discover" element={<Discover />} />
-            <Route path="courses" element={<Courses />} />
-            <Route path="students" element={<Students />} />
             <Route path="resources" element={<Resources />} />
             <Route path="messages" element={<Messages />} />
             <Route path="groups" element={<Groups />} />
