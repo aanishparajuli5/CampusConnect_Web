@@ -33,6 +33,7 @@ export default function Avatar({
     <span className={`relative inline-flex shrink-0 ${className}`}>
       {showImage ? (
         <img
+          key={resolvedSrc}
           src={resolvedSrc}
           alt={name || "User avatar"}
           onError={() => setFailedSrc(resolvedSrc)}

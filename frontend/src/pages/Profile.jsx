@@ -15,7 +15,12 @@ const MAX_BIO = 300;
 
 const ROLE_CAPABILITIES = [
   {
-    action: "Browse Events, Discover People & Student Resources",
+    action: "Browse Events, Discover People & Study Resources",
+    student: true,
+    admin: true,
+  },
+  {
+    action: "Create, Edit & Delete Groups, Discussions & Uploaded Resources",
     student: true,
     admin: true,
   },
@@ -34,6 +39,7 @@ const ROLE_CAPABILITIES = [
 export default function Profile() {
   const { user, updateProfile } = useAuth();
   const role = user?.role?.toLowerCase() || "student";
+  const isAdmin = role === "admin";
 
   const [editing, setEditing] = useState(false);
   const [course, setCourse] = useState(user?.course || "BCA");
@@ -143,9 +149,11 @@ export default function Profile() {
           <h2 className="text-base font-bold text-[#181743]">
             Profile Picture
           </h2>
-          <p className="mt-0.5 text-xs text-[#5D5C7E]">
-            Upload a personal photo or keep your CampusConnect initials avatar.
-          </p>
+            <p className="mt-0.5 text-xs text-[#5D5C7E]">
+              {isAdmin
+                ? "Upload an optional personal photo or keep your initials avatar."
+                : "Profile picture is required for student accounts. Choose an image to save automatically."}
+            </p>
         </div>
         <AvatarUploader />
       </Card>
