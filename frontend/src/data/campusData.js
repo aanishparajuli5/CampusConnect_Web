@@ -13,6 +13,17 @@ export const INTEREST_OPTIONS = [
   "Art",
 ];
 
+export const GROUP_CATEGORY_OPTIONS = [
+  "Coding",
+  "Design",
+  "Technology",
+  "Photography",
+  "Football",
+  "Reading",
+  "Academic",
+  "Other",
+];
+
 export const AVATAR_COLORS = [
   "bg-[#5948DC]",
   "bg-[#0F766E]",

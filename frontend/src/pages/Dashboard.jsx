@@ -33,7 +33,7 @@ import {
   leaveGroupApi,
 } from "../api/groups";
 import {
-  INTEREST_OPTIONS,
+  GROUP_CATEGORY_OPTIONS,
   SAMPLE_EVENTS,
   SAMPLE_STUDENTS,
 } from "../data/campusData";
@@ -1016,7 +1016,7 @@ export default function Dashboard() {
                     onChange={(e) => setGroupCategory(e.target.value)}
                     className={inputClass}
                   >
-                    {INTEREST_OPTIONS.map((tag) => (
+                    {GROUP_CATEGORY_OPTIONS.map((tag) => (
                       <option key={tag} value={tag}>
                         {tag}
                       </option>
